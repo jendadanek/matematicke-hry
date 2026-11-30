@@ -891,14 +891,16 @@ function startGame(){
 function makeEnemy(base,scale,boss){
   const diff=$("difficulty").value;
   const mult=diff==="easy"?.8:diff==="hard"?1.2:1;
-  const hp=Math.round(base.hp*scale*mult);
+  const nerf=0.95;
+
+  const hp=Math.round(base.hp*scale*mult*nerf);
 
   return {
     name:base.name,
     emoji:base.emoji,
     hp,
     maxHp:hp,
-    atk:Math.round(base.atk*scale*mult),
+    atk:Math.max(1,Math.round(base.atk*scale*mult*nerf)),
     armor:Math.round(base.armor*scale),
     boss
   };
