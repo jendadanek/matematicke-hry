@@ -222,7 +222,8 @@ let gameRunning=false,gamePaused=false;
 let level=1,score=0,lives=15,destroyed=0;
 let bombReady=true,questionTarget=null,questionData=null;
 let spawnQueue=[],spawnTimer=0;
-const ENEMIES_PER_LEVEL=16;
+const ENEMIES_PER_LEVEL=30;
+const REQUIRED_KILLS=15;
 let lastTime=0,shake=0,stars=[],particles=[];
 let bullets=[],enemyBullets=[],enemies=[],boss=null;
 let keys={},shootTimer=0,levelTransition=false;
@@ -261,7 +262,7 @@ function updateHUD(){
  $("level").textContent=level;
  $("lives").textContent=lives;
  $("score").textContent=score;
- $("destroyed").textContent=level===5?"BOSS":destroyed+"/"+ENEMIES_PER_LEVEL;
+ $("destroyed").textContent=level===5?"BOSS":destroyed+"/15";
  $("weapon").textContent=WEAPONS[level];
  $("bomb").textContent=bombReady?"PŘIPRAVENA":"NABÍJÍ SE";
  $("best").textContent=localStorage.getItem("galaxieBest")||0;
@@ -751,7 +752,7 @@ function destroyEnemy(e){
  removeEnemy(e);destroyed++;
  score+=e.type==="square"?150:e.type==="triangle"?100:50;
  updateHUD();
- if(destroyed>=ENEMIES_PER_LEVEL&&enemies.length===0&&spawnQueue.length===0)levelComplete();
+ if(destroyed>=REQUIRED_KILLS)levelComplete();
 }
 
 function bossShot(){
