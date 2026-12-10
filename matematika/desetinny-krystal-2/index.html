@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desetinný krystal II: Vzestup legend</title>
+
+<style>
+:root{
+  --bg:#101827;
+  --panel:#1b2a40;
+  --panel2:#263b55;
+  --panel3:#304965;
+  --gold:#f2c66d;
+  --text:#f2f5fa;
+  --muted:#aebdd0;
+  --green:#65d6a0;
+  --red:#ff8585;
+  --blue:#79baff;
+  --border:#405873;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:16px;
+  min-height:100vh;
+  color:var(--text);
+  font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -15%,#405c7e 0%,#1b2a40 42%,#101827 78%);
+}
+
+main{
+  max-width:1050px;
+  margin:auto;
+}
+
+h1{
+  color:var(--gold);
+  font-size:clamp(1.8rem,5vw,2.7rem);
+  letter-spacing:-.5px;
+  margin:0 0 12px;
+}
+
+h2,h3{margin-top:5px}
+
+.panel{
+  background:linear-gradient(145deg,#20334d,#19283d);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:18px;
+  margin:14px 0;
+  box-shadow:0 8px 24px #0003;
+}
+
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.hidden{display:none!important}
+
+.row{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.row>*{flex:1}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;
+}
+
+button,input,select{
+  font:inherit;
+  border-radius:9px;
+  padding:11px 13px;
+}
+
+button{
+  cursor:pointer;
+  border:1px solid #607c9a;
+  background:#304f70;
+  color:white;
+  font-weight:700;
+  transition:background .15s,border-color .15s,transform .15s;
+}
+
+button:hover:not(:disabled){
+  background:#3d6288;
+  border-color:#8ca9c7;
+}
+
+button:active:not(:disabled){
+  transform:translateY(1px);
+}
+
+button:disabled{
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+input,select{
+  background:#f5f7fb;
+  color:#172336;
+  border:1px solid #8a9bb0;
+}
+
+input{width:100%}
+
+.primary{
+  background:#b98532;
+  color:#17120a;
+  border:1px solid #d5a44d;
+}
+
+.primary:hover:not(:disabled){
+  background:#d19b43;
+}
+
+.class-card{
+  background:linear-gradient(145deg,#304965,#243950);
+  border:2px solid #405877;
+  border-radius:13px;
+  padding:15px;
+  text-align:left;
+  min-height:145px;
+  transition:border-color .15s,background .15s;
+}
+
+.class-card:hover:not(:disabled){
+  background:#354f6c;
+  border-color:#819bb6;
+}
+
+.class-card.selected{
+  border-color:var(--gold);
+  background:#35465b;
+}
+
+.class-card .emoji{
+  font-size:2.2rem;
+  display:block;
+  margin-bottom:5px;
+}
+
+.class-card strong{
+  display:block;
+  color:var(--gold);
+  font-size:1.12rem;
+}
+
+.class-card small{
+  display:block;
+  color:var(--muted);
+  margin-top:6px;
+  line-height:1.4;
+  font-weight:400;
+}
+
+.secret-card{border-style:dashed}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+  margin-top:15px;
+}
+
+.stat{
+  background:#263b55;
+  border:1px solid #3b536e;
+  border-radius:10px;
+  padding:10px 6px;
+  text-align:center;
+}
+
+.stat span{
+  display:block;
+  color:var(--muted);
+  font-size:.8rem;
+}
+
+.stat strong{
+  display:block;
+  font-size:1.25rem;
+  color:var(--gold);
+  margin-top:2px;
+}
+
+.bar{
+  height:12px;
+  border-radius:20px;
+  background:#101827;
+  overflow:hidden;
+  margin:6px 0;
+}
+
+.bar span{
+  display:block;
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,#e65b5b,#ffb45b);
+  transition:width .25s;
+}
+
+.hero-bar span{
+  background:linear-gradient(90deg,#239d72,#67e5a7);
+}
+
+.enemy-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:10px;
+}
+
+.enemy-card{
+  background:#263b55;
+  border:2px solid #405877;
+  border-radius:12px;
+  padding:12px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+
+.enemy-card:hover:not(.dead){
+  background:#304965;
+}
+
+.enemy-card.target{
+  border-color:var(--gold);
+  background:#30435b;
+}
+
+.enemy-card.dead{
+  opacity:.35;
+  cursor:default;
+}
+
+.enemy-emoji{
+  font-size:2.3rem;
+  text-align:center;
+}
+
+.enemy-name{
+  text-align:center;
+  font-weight:800;
+  margin:3px 0;
+}
+
+.enemy-info{
+  font-size:.8rem;
+  color:var(--muted);
+}
+
+.skill-button{
+  text-align:left;
+  min-height:91px;
+  background:#263b55;
+  border:1px solid #435d79;
+}
+
+.skill-button strong{
+  display:block;
+  color:var(--gold);
+  font-size:1rem;
+  margin-bottom:4px;
+}
+
+.skill-button small{
+  display:block;
+  color:var(--muted);
+  font-weight:400;
+  line-height:1.4;
+}
+
+.question-box{
+  background:#263b55;
+  border:1px solid #435d79;
+  border-radius:12px;
+  padding:16px;
+  margin-top:14px;
+}
+
+.question{
+  font-size:clamp(1.25rem,4vw,1.8rem);
+  font-weight:800;
+  margin:14px 0;
+}
+
+.feedback{
+  min-height:30px;
+  font-weight:700;
+  margin-top:10px;
+}
+
+.good{color:var(--green)}
+.bad{color:var(--red)}
+
+.tag{
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:20px;
+  background:#405877;
+  margin:3px;
+  font-size:.82rem;
+}
+
+#battleLog{
+  background:#111d2e;
+  border:1px solid #30465e;
+  border-radius:10px;
+  padding:13px;
+  min-height:65px;
+  color:var(--muted);
+  font-size:.9rem;
+}
+
+.compare-buttons{
+  display:flex;
+  gap:12px;
+  margin:12px 0;
+}
+
+.compare-buttons button{
+  flex:1;
+  font-size:1.6rem;
+  padding:15px;
+}
+
+#securityMessage{
+  border-color:#ff7777;
+  color:#ffaaaa;
+}
+
+#bardUnlock{
+  background:#263b55;
+}
+
+#startGame{
+  margin-top:8px;
+}
+
+@media(max-width:650px){
+  body{padding:8px}
+  .panel{padding:13px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .enemy-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+  .class-card{min-height:130px}
+}
+
+.rarity-common{color:#d7e0eb;border-color:#8795a5!important}.rarity-uncommon{color:#70e0a4;border-color:#3ba875!important}.rarity-rare{color:#79baff;border-color:#438ed8!important}.rarity-epic{color:#d7a1ff;border-color:#a66bd4!important}.rarity-legendary{color:#ffd36b;border-color:#e6a92f!important;box-shadow:0 0 12px #e6a92f44}
+.equipment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.equipment-slot,.loot-card{background:#19283d;border:1px solid #405873;border-radius:10px;padding:11px}
+.equipment-slot strong,.loot-card strong{display:block;color:var(--gold)}
+.loot-actions{display:flex;gap:8px;margin-top:8px}.loot-actions button{flex:1;padding:8px}
+.statline{font-size:.82rem;color:var(--muted)}
+.multiplayer{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#17263a;border:1px dashed #61748b;border-radius:10px;padding:10px 13px;margin:12px 0}
+.multiplayer label{display:flex;align-items:center;gap:8px}.multiplayer input{width:auto}
+.class-card .role{font-size:.83rem;color:#d4dfeb}
+@media(max-width:650px){.equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+
+<body>
+<main>
+
+<section id="intro" class="panel">
+  <h1>Desetinný krystal II: Vzestup legend</h1>
+  <p>Království znovu ohrožuje temnota. Vyber si povolání, sbírej výbavu, rozvíjej své schopnosti a získej legendární krystal.</p>
+  <p class="muted small">Při nalezení předmětu: šedá 45 % · zelená 30 % · modrá 15 % · fialová 8 % · legendární 2 %. Běžná oblast má 28% šanci na předmět, boss vždy něco zanechá.</p>
+
+  <div id="multiplayerNotice" class="multiplayer">
+    <div><strong>🌐 Multiplayer: Coming soon</strong><div class="muted small">Kooperativní výpravy připravujeme.</div></div>
+    <label class="small"><input id="hideMultiplayer" type="checkbox"> Skrýt</label>
+  </div>
+
+  <h2>Výběr povolání</h2>
+  <div id="classList" class="grid"></div>
+
+  <div id="bardUnlock" class="panel hidden">
+    <h3>Tajné povolání</h3>
+    <p class="muted small">Zadej heslo pro odemknutí Barda.</p>
+    <div class="row">
+      <input id="bardPassword" type="password" placeholder="Heslo">
+      <button id="unlockBard">Odemknout</button>
+    </div>
+    <div id="bardMessage" class="feedback"></div>
+  </div>
+
+  <div class="row">
+    <label>Obtížnost
+      <select id="difficulty">
+        <option value="easy">Začátečník</option>
+        <option value="normal" selected>Dobrodruh</option>
+        <option value="hard">Hrdina</option>
+      </select>
+    </label>
+
+    <label>Délka výpravy
+      <select id="length">
+        <option value="5">Krátká – 5 oblastí</option>
+        <option value="8" selected>Normální – 8 oblastí</option>
+        <option value="12">Dlouhá – 12 oblastí</option>
+      </select>
+    </label>
+  </div>
+
+  <p id="classDescription" class="muted">Nejprve si vyber povolání.</p>
+  <button id="startGame" class="primary" disabled>Začít výpravu</button>
+</section>
+
+<div id="securityMessage" class="panel hidden">
+  Rozehraná hra byla ukončena, protože jsi opustil herní okno. Začni znovu.
+</div>
+
+<section id="game" class="hidden">
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <h2 id="heroName">Hrdina</h2>
+        <span id="heroClass" class="tag"></span>
+        <span id="heroLevel" class="tag">Úroveň 1</span>
+      </div>
+
+      <div style="text-align:right">
+        <div class="muted small">Výprava</div>
+        <strong id="waveProgress">Oblast 1 / 8</strong>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Životy</span><strong id="hpValue">100</strong></div>
+      <div class="stat"><span>Útok</span><strong id="atkValue">10</strong></div>
+      <div class="stat"><span>Obrana</span><strong id="armorValue">8</strong></div>
+      <div class="stat"><span>Hlavní atribut</span><strong id="mainStatValue">10</strong><span id="mainStatName">Síla</span></div>
+      <div class="stat"><span>Tempo</span><strong id="speedValue">0</strong></div>
+      <div class="stat"><span>Kritická šance</span><strong id="critValue">5 %</strong></div>
+      <div class="stat"><span>Kritické poškození</span><strong id="critDamageValue">200 %</strong></div>
+      <div class="stat"><span>Mistrovství</span><strong id="masteryValue">0</strong></div>
+      <div class="stat"><span>Zkušenosti</span><strong id="xpValue">0</strong></div>
+    </div>
+
+    <div class="muted small">Životy</div>
+    <div class="bar hero-bar"><span id="heroBar"></span></div>
+    <div id="specialStatus" class="muted small"></div>
+    <div id="goldValue" class="muted small">Zlato: 0</div>
+  </div>
+
+  <div class="panel">
+    <h2>Výbava hrdiny</h2>
+    <p class="muted small">Pět slotů výbavy. Předměty vyšší rarity přidávají silnější atributy a sekundární statistiky.</p>
+    <div id="equipmentPanel"><div id="equipmentList" class="equipment-grid"></div>
+    <div id="lootNotice" class="question-box hidden"></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <h2 id="areaTitle">Lesní stezka</h2>
+        <p class="muted small" id="areaDescription"></p>
+      </div>
+      <div style="text-align:right">
+        <span class="tag" id="areaTag"></span>
+      </div>
+    </div>
+
+    <div id="enemyList" class="enemy-grid"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Schopnosti</h2>
+    <p class="muted small">Vyber schopnost a vyřeš příklad. Rychlejší správná odpověď zesílí útok. Po každé akci následuje obrana.</p>
+    <div id="skillList" class="grid"></div>
+
+    <div id="questionBox" class="question-box hidden">
+      <span id="questionTag" class="tag">Úloha</span>
+      <div id="questionText" class="question"></div>
+      <div id="answerArea"></div>
+      <div id="timerText" class="muted small"></div>
+      <button id="answerButton" class="primary">Vyhodnotit</button>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Průběh souboje</h3>
+    <div id="battleLog">Souboj ještě nezačal.</div>
+  </div>
+</section>
+
+<section id="ending" class="panel hidden">
+  <h1 id="endingTitle">Konec výpravy</h1>
+  <p id="endingText"></p>
+  <div id="endingLoot"></div>
+  <button id="returnButton" class="primary">Zpět na výběr postavy</button>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const BARD_PASSWORD = "Nebinární_bizon_edison";
+
+const $ = id => document.getElementById(id);
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = arr => arr[rand(0,arr.length-1)];
+
+const classes = {
+  warrior:{name:"Válečník",emoji:"⚔️",role:"DPS · Síla",mainStat:"strength",mainName:"Síla",hp:112,atk:16,armor:7,tempo:12,crit:7,critSeverity:0,mastery:4,mechanic:"rage",description:"Vytrvalý bojovník. Správnými útoky buduje Hněv a následně ho promění v ničivý úder.",skills:[
+    {id:"quick",name:"Rychlý sek",type:"damage",difficulty:"easy",power:10,target:"one",text:"Spolehlivý útok. Přidává Hněv."},
+    {id:"heavy",name:"Poprava",type:"damage",difficulty:"hard",power:26,target:"one",text:"Silný úder; při vysokém Hněvu způsobí další poškození."},
+    {id:"multi",name:"Vířivý sek",type:"damage",difficulty:"medium",power:14,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Bojový pokřik",type:"buff",difficulty:"hard",cooldown:4,buff:"rage",text:"Okamžitě naplní Hněv a posílí další útok."}]},
+  assassin:{name:"Stínový lovec",emoji:"🗡️",role:"DPS · Obratnost",mainStat:"agility",mainName:"Obratnost",hp:88,atk:15,armor:4,tempo:24,crit:14,critSeverity:15,mastery:5,mechanic:"combo",description:"Zákeřný duelista. Každý úspěšný zásah buduje kombo; jeho zakončení je mimořádně nebezpečné.",skills:[
+    {id:"quick",name:"Dvojité bodnutí",type:"damage",difficulty:"easy",power:9,target:"one",text:"Rychlý útok, který buduje kombo."},
+    {id:"heavy",name:"Tichá poprava",type:"damage",difficulty:"hard",power:24,target:"one",text:"Spotřebuje kombo a zesílí se za každý jeho bod."},
+    {id:"multi",name:"Tanec čepelí",type:"damage",difficulty:"medium",power:12,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Úhyb ve stínu",type:"buff",difficulty:"hard",cooldown:4,buff:"evasion",text:"Připraví úhyb, který výrazně zmírní příští útok."}]},
+  mage:{name:"Mág",emoji:"🧙",role:"DPS · Inteligence",mainStat:"intelligence",mainName:"Inteligence",hp:80,atk:19,armor:3,tempo:10,crit:8,critSeverity:0,mastery:16,mechanic:"burn",description:"Křehký ničitel. Ohnivá kouzla zapalují cíle a Mistrovství prodlužuje i posiluje hoření.",skills:[
+    {id:"quick",name:"Ohnivá střela",type:"damage",difficulty:"easy",power:11,target:"one",text:"Základní kouzlo, které zapálí cíl."},
+    {id:"heavy",name:"Ohnivá koule",type:"damage",difficulty:"hard",power:29,target:"one",text:"Silné kouzlo s výrazným hořícím efektem."},
+    {id:"multi",name:"Výbuch živlů",type:"damage",difficulty:"medium",power:15,target:"all",text:"Zasáhne všechny nepřátele ohnivou vlnou."},
+    {id:"ultimate",name:"Přetížení many",type:"buff",difficulty:"hard",cooldown:4,buff:"arcane",text:"Zesílí hořící efekty a další kouzlo."}]},
+  guardian:{name:"Ochránce",emoji:"🛡️",role:"Tank · Síla",mainStat:"strength",mainName:"Síla",hp:172,atk:10,armor:18,tempo:5,crit:4,critSeverity:0,mastery:10,mechanic:"block",description:"Pevná zeď. Pasivně tlumí zásahy a schopností Opevnění získá silný štít.",skills:[
+    {id:"quick",name:"Úder štítem",type:"damage",difficulty:"easy",power:7,target:"one",text:"Úder, který posílí obranný postoj."},
+    {id:"heavy",name:"Mocný úder",type:"damage",difficulty:"hard",power:18,target:"one",text:"Silný úder těžkou zbraní."},
+    {id:"multi",name:"Rázová vlna",type:"damage",difficulty:"medium",power:9,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Opevnění",type:"buff",difficulty:"hard",cooldown:4,buff:"fortify",text:"Vytvoří štít a výrazně sníží příští poškození."}]},
+  bard:{name:"Bard",emoji:"🎵",role:"Podpora · Charisma",mainStat:"charisma",mainName:"Charisma",hp:108,atk:14,armor:7,tempo:15,crit:7,critSeverity:0,mastery:12,mechanic:"song",description:"Podpůrný umělec. Střídá bojové tóny a léčivé melodie, které obnovují životy.",skills:[
+    {id:"quick",name:"Strunný úder",type:"damage",difficulty:"easy",power:9,target:"one",text:"Útok, který nabíjí hudební energii."},
+    {id:"heavy",name:"Závěrečné crescendo",type:"damage",difficulty:"hard",power:24,target:"one",text:"Spotřebuje hudební energii a zesílí zásah."},
+    {id:"multi",name:"Bouřlivý refrén",type:"damage",difficulty:"medium",power:13,target:"all",text:"Hudební vlna zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Léčivá balada",type:"heal",difficulty:"hard",cooldown:4,amount:28,text:"Obnoví životy a na chvíli posílí útoky."}]},
+  ranger:{name:"Hraničář",emoji:"🏹",role:"DPS · Obratnost",mainStat:"agility",mainName:"Obratnost",hp:98,atk:15,armor:6,tempo:20,crit:10,critSeverity:5,mastery:8,mechanic:"mark",description:"Mistr přesné střelby. Označuje kořist a následné zásahy do ní jsou silnější.",skills:[
+    {id:"quick",name:"Přesný šíp",type:"damage",difficulty:"easy",power:12,target:"one",text:"Označí cíl pro další útoky."},
+    {id:"heavy",name:"Průrazný šíp",type:"damage",difficulty:"hard",power:27,target:"one",text:"Způsobí bonusové poškození označenému cíli."},
+    {id:"multi",name:"Dešťová salva",type:"damage",difficulty:"medium",power:13,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Lovecký instinkt",type:"buff",difficulty:"hard",cooldown:4,buff:"hunt",text:"Zvýší kritickou šanci a označí vybranou kořist."}]},
+  berserker:{name:"Berserker",emoji:"🪓",role:"DPS · Síla",mainStat:"strength",mainName:"Síla",hp:118,atk:18,armor:5,tempo:8,crit:11,critSeverity:20,mastery:6,mechanic:"wound",description:"Riskantní rváč. Zraňuje sebe i protivníky, ale čím méně má životů, tím tvrději udeří.",skills:[
+    {id:"quick",name:"Krvavý sek",type:"damage",difficulty:"easy",power:12,target:"one",text:"Silný útok, který zanechá krvácení."},
+    {id:"heavy",name:"Poprava berserkra",type:"damage",difficulty:"hard",power:31,target:"one",text:"Čím méně máš životů, tím větší je síla úderu."},
+    {id:"multi",name:"Vichřice seker",type:"damage",difficulty:"medium",power:14,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Boj na život a na smrt",type:"buff",difficulty:"hard",cooldown:4,buff:"bloodlust",text:"Ztratíš trochu života, ale získáš ničivou sílu."}]},
+  warlock:{name:"Zaklínač kleteb",emoji:"🔮",role:"DPS · Inteligence",mainStat:"intelligence",mainName:"Inteligence",hp:91,atk:17,armor:4,tempo:12,crit:8,critSeverity:5,mastery:17,mechanic:"curse",description:"Oslabuje protivníky kletbami. Mistrovství zvyšuje sílu kleteb a vysávání života.",skills:[
+    {id:"quick",name:"Stínový šepot",type:"damage",difficulty:"easy",power:10,target:"one",text:"Poškodí a prokleje cíl."},
+    {id:"heavy",name:"Duševní rozklad",type:"damage",difficulty:"hard",power:25,target:"one",text:"Spotřebuje kletbu a způsobí velké poškození."},
+    {id:"multi",name:"Vlna zmaru",type:"damage",difficulty:"medium",power:13,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Vysátí duše",type:"heal",difficulty:"hard",cooldown:4,amount:20,text:"Vysaje život z prokletých nepřátel."}]},
+  cleric:{name:"Klerik",emoji:"✨",role:"Healer · Víra",mainStat:"intelligence",mainName:"Inteligence",hp:118,atk:11,armor:9,tempo:8,crit:5,critSeverity:0,mastery:16,mechanic:"faith",description:"Léčitel světla. Léčivá magie sílí s Mistrovstvím a správné odpovědi nabíjejí Víru.",skills:[
+    {id:"quick",name:"Svatý plamen",type:"damage",difficulty:"easy",power:9,target:"one",text:"Útok světlem, který nabíjí Víru."},
+    {id:"heavy",name:"Očistný paprsek",type:"damage",difficulty:"hard",power:20,target:"one",text:"Silný zásah a malá léčba."},
+    {id:"multi",name:"Kruh světla",type:"heal",difficulty:"medium",amount:18,text:"Obnoví životy; účinek roste s Mistrovstvím."},
+    {id:"ultimate",name:"Božská milost",type:"heal",difficulty:"hard",cooldown:4,amount:42,text:"Velké léčení a ochrana před dalším zásahem."}]},
+  druid:{name:"Druid",emoji:"🌿",role:"Healer · Moudrost",mainStat:"intelligence",mainName:"Inteligence",hp:125,atk:12,armor:8,tempo:11,crit:5,critSeverity:0,mastery:18,mechanic:"nature",description:"Pán přírody. Léčí se postupně, přivolává trnité kořeny a těží z dlouhých soubojů.",skills:[
+    {id:"quick",name:"Trnitý výhonek",type:"damage",difficulty:"easy",power:10,target:"one",text:"Zraní cíl a zanechá přírodní jed."},
+    {id:"heavy",name:"Hněv lesa",type:"damage",difficulty:"hard",power:23,target:"one",text:"Silný útok posílený přírodní magií."},
+    {id:"multi",name:"Kořenová past",type:"damage",difficulty:"medium",power:11,target:"all",text:"Zasáhne a zpomalí všechny nepřátele."},
+    {id:"ultimate",name:"Obnova života",type:"heal",difficulty:"hard",cooldown:4,amount:34,text:"Okamžitě léčí a následně obnovuje životy."}]},
+  priest:{name:"Strážce úsvitu",emoji:"🕊️",role:"Healer · Víra",mainStat:"intelligence",mainName:"Inteligence",hp:110,atk:12,armor:10,tempo:9,crit:5,critSeverity:0,mastery:14,mechanic:"ward",description:"Ochranný léčitel. Místo rychlého léčení vytváří štíty, které pohlcují příchozí poškození.",skills:[
+    {id:"quick",name:"Zářivý úder",type:"damage",difficulty:"easy",power:10,target:"one",text:"Světelný útok."},
+    {id:"heavy",name:"Soud úsvitu",type:"damage",difficulty:"hard",power:22,target:"one",text:"Silný paprsek světla."},
+    {id:"multi",name:"Ochranný kruh",type:"shield",difficulty:"medium",amount:25,text:"Vytvoří štít, který pohltí poškození."},
+    {id:"ultimate",name:"Svatyně",type:"shield",difficulty:"hard",cooldown:4,amount:55,text:"Velký štít a krátké posílení obrany."}]},
+  paladin:{name:"Paladin",emoji:"🛡️✨",role:"Tank · Síla",mainStat:"strength",mainName:"Síla",hp:155,atk:13,armor:14,tempo:7,crit:6,critSeverity:0,mastery:11,mechanic:"holy",description:"Svatý obránce. Kombinuje odolnost s léčením za způsobené poškození a posvátným štítem.",skills:[
+    {id:"quick",name:"Svatý úder",type:"damage",difficulty:"easy",power:10,target:"one",text:"Útok, který obnoví část života."},
+    {id:"heavy",name:"Kladivo spravedlnosti",type:"damage",difficulty:"hard",power:24,target:"one",text:"Silný úder s léčením."},
+    {id:"multi",name:"Posvátná vlna",type:"damage",difficulty:"medium",power:12,target:"all",text:"Zasáhne všechny nepřátele a posílí obranu."},
+    {id:"ultimate",name:"Božský štít",type:"shield",difficulty:"hard",cooldown:4,amount:45,text:"Pohltí část příštího poškození."}]}
+};
+
+const creatures=[
+  {name:"Lesní sliz",emoji:"🟢",hp:38,atk:8,armor:3},
+  {name:"Jeskynní netopýr",emoji:"🦇",hp:34,atk:9,armor:2},
+  {name:"Kostlivec",emoji:"💀",hp:48,atk:10,armor:6},
+  {name:"Ohnivý skřet",emoji:"👹",hp:52,atk:11,armor:5},
+  {name:"Temný vlk",emoji:"🐺",hp:44,atk:12,armor:3},
+  {name:"Bažinný troll",emoji:"🧌",hp:68,atk:12,armor:9}
+];
+
+const bosses=[
+  {name:"Král bažin",emoji:"👑",hp:135,atk:16,armor:12},
+  {name:"Mrazivý obr",emoji:"🧊",hp:165,atk:19,armor:15},
+  {name:"Drak desetinných čísel",emoji:"🐉",hp:205,atk:22,armor:18}
+];
+
+let selectedClass=null;
+let bardUnlocked=false;
+let gameState=null;
+let wakeLock=null;
+let pendingExit=false;
+
+async function keepScreenOn(){
+  try{
+    if("wakeLock" in navigator){
+      if(wakeLock)return;
+      wakeLock=await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release",()=>{
+        wakeLock=null;
+      });
+    }
+  }catch(e){
+    wakeLock=null;
+  }
+}
+
+async function releaseScreenLock(){
+  try{
+    if(wakeLock){
+      await wakeLock.release();
+      wakeLock=null;
+    }
+  }catch(e){}
+}
+
+function abandonGame(){
+  if(!gameState)return;
+
+  gameState=null;
+  pendingExit=false;
+  releaseScreenLock();
+
+  $("game").classList.add("hidden");
+  $("ending").classList.add("hidden");
+  $("intro").classList.remove("hidden");
+  $("securityMessage").classList.remove("hidden");
+
+  selectedClass=null;
+  $("startGame").disabled=true;
+  $("classDescription").textContent="Nejprve si vyber povolání.";
+
+  document.querySelectorAll(".class-card").forEach(b=>{
+    b.classList.remove("selected");
+  });
+}
+
+function fmt(n){
+  return Number(n.toFixed(4)).toString().replace(".",",");
+}
+
+function norm(s){
+  return String(s).trim().replace(/\s/g,"").replace(",",".").replace("−","-");
+}
+
+function words(n){
+  const u=["nula","jedna","dvě","tři","čtyři","pět","šest","sedm","osm","devět"];
+  const t=["deset","jedenáct","dvanáct","třináct","čtrnáct","patnáct","šestnáct","sedmnáct","osmnáct","devatenáct"];
+  const d=["","","dvacet","třicet","čtyřicet","padesát","šedesát","sedmdesát","osmdesát","devadesát"];
+  if(n<10)return u[n];
+  if(n<20)return t[n-10];
+  return d[Math.floor(n/10)]+(n%10?" "+u[n%10]:"");
+}
+
+function decimalWords(value){
+  const total=Math.round(value*100);
+  const whole=Math.floor(total/100);
+  const fraction=total%100;
+  let wholeText;
+
+  if(whole===1)wholeText="jedna celá";
+  else if(whole>=2&&whole<=4)wholeText=words(whole)+" celé";
+  else wholeText=words(whole)+" celých";
+
+  const ending=fraction===1?"setina":fraction>=2&&fraction<=4?"setiny":"setin";
+  return wholeText+" "+words(fraction)+" "+ending;
+}
+
+function makeQuestion(skillDifficulty){
+  let tier=$("difficulty").value==="easy"?1:$("difficulty").value==="normal"?2:3;
+
+  if(skillDifficulty==="easy")tier--;
+  if(skillDifficulty==="hard")tier++;
+
+  tier=Math.max(1,Math.min(3,tier));
+
+  const type=pick(["compare","round","add","sub","words","mul","div","brackets"]);
+  const max=[15,60,150][tier-1];
+
+  if(type==="brackets"){
+    const a=rand(11,45)/10,b=rand(1,9)/10,c=rand(1,9)/10,d=rand(1,9)/10;
+    const style=rand(0,2);
+    let text,answer;
+    if(style===0){text=`Vypočítej: (${fmt(a)} + ${fmt(b)}) × ${fmt(c)} = ?`;answer=Number(((a+b)*c).toFixed(4));}
+    else if(style===1){text=`Vypočítej: [${fmt(a)} − (${fmt(b)} + ${fmt(c)})] × ${fmt(d)} = ?`;answer=Number(((a-b-c)*d).toFixed(4));}
+    else{text=`Vypočítej: {${fmt(a)} + [${fmt(b)} × (${fmt(c)} + ${fmt(d)})]} = ?`;answer=Number((a+b*(c+d)).toFixed(4));}
+    return {category:"Počítání se závorkami",kind:"number",answer,solution:fmt(answer),text};
+  }
+
+  if(type==="compare"){
+    const a=rand(10,max*100)/100;
+    const b=rand(10,max*100)/100;
+    const answer=a<b?"<":a>b?">":"=";
+
+    return {
+      category:"Porovnávání",
+      kind:"sign",
+      answer,
+      solution:answer,
+      text:`Porovnej čísla: ${fmt(a)} a ${fmt(b)}`
+    };
+  }
+
+  if(type==="round"){
+    const places=pick([1,2]);
+    let n;
+
+    if(places===1){
+      let x=rand(101,999);
+      while(x%10===0)x=rand(101,999);
+      n=x/100;
+    }else{
+      let x=rand(1001,9999);
+      while(x%10===0)x=rand(1001,9999);
+      n=x/1000;
+    }
+
+    const scale=places===1?10:100;
+    const result=Math.round((n+Number.EPSILON)*scale)/scale;
+
+    return {
+      category:"Zaokrouhlování",
+      kind:"number",
+      answer:result,
+      solution:fmt(result),
+      text:`Zaokrouhli číslo ${fmt(n)} na ${places===1?"desetiny":"setiny"}.`
+    };
+  }
+
+  if(type==="add"||type==="sub"){
+    let a=rand(100,max*100)/100;
+    let b=rand(100,max*100)/100;
+
+    if(type==="sub"&&b>a)[a,b]=[b,a];
+
+    const result=Number((type==="add"?a+b:a-b).toFixed(2));
+
+    return {
+      category:type==="add"?"Sčítání":"Odčítání",
+      kind:"number",
+      answer:result,
+      solution:fmt(result),
+      text:`Vypočítej: ${fmt(a)} ${type==="add"?"+":"−"} ${fmt(b)} = ?`
+    };
+  }
+
+  if(type==="words"){
+    const whole=rand(0,Math.min(99,max));
+    const fraction=rand(1,99);
+    const result=whole+fraction/100;
+
+    return {
+      category:"Zápis čísla",
+      kind:"number",
+      answer:result,
+      solution:fmt(result),
+      text:`Zapiš číslem: ${decimalWords(result)}.`
+    };
+  }
+
+  if(type==="mul"){
+    let a,b;
+
+    if(tier===1){
+      a=rand(11,40)/10;
+      b=rand(2,5)/10;
+    }else if(tier===2){
+      a=rand(11,99)/10;
+      b=rand(2,9)/10;
+    }else{
+      a=rand(101,999)/100;
+      b=rand(11,99)/100;
+    }
+
+    const result=Number((a*b).toFixed(4));
+
+    return {
+      category:"Násobení",
+      kind:"number",
+      answer:result,
+      solution:fmt(result),
+      text:`Vypočítej: ${fmt(a)} × ${fmt(b)} = ?`
+    };
+  }
+
+  const divisor=rand(2,tier===1?5:tier===2?9:12);
+  const quotient=rand(101,tier===1?500:tier===2?1200:2500)/100;
+  const dividend=Number((divisor*quotient).toFixed(2));
+
+  return {
+    category:"Dělení",
+    kind:"number",
+    answer:quotient,
+    solution:fmt(quotient),
+    text:`Vypočítej: ${fmt(dividend)} : ${divisor} = ?`
+  };
+}
+
+function renderClasses(){
+  const list=$("classList");
+  list.innerHTML="";
+
+  ["warrior","assassin","mage","guardian","ranger","berserker","warlock","cleric","druid","priest","paladin"].forEach(id=>{
+    const c=classes[id];
+    const b=document.createElement("button");
+
+    b.className="class-card";
+    b.dataset.id=id;
+    b.innerHTML=`
+      <span class="emoji">${c.emoji}</span>
+      <strong>${c.name}</strong>
+      <span class="role">${c.role}</span>
+      <small>${c.description}</small>`;
+
+    b.onclick=()=>selectClass(id);
+    list.appendChild(b);
+  });
+
+  const secret=document.createElement("button");
+  secret.className="class-card secret-card";
+  secret.innerHTML=`
+    <span class="emoji">🔒</span>
+    <strong>Tajné povolání</strong>
+    ???
+    <small>Vyžaduje heslo.</small>`;
+
+  secret.onclick=()=>{
+    $("bardUnlock").classList.toggle("hidden");
+    $("bardPassword").focus();
+  };
+
+  list.appendChild(secret);
+}
+
+function selectClass(id){
+  selectedClass=id;
+
+  document.querySelectorAll(".class-card").forEach(b=>{
+    b.classList.toggle("selected",b.dataset.id===id);
+  });
+
+  const c=classes[id];
+
+  $("classDescription").textContent=
+    `${c.description} Životy: ${c.hp}, hlavní atribut: ${c.mainName}, útok: ${c.atk}, obrana: ${c.armor}.`;
+
+  $("startGame").disabled=false;
+}
+
+function unlockBard(){
+  if($("bardPassword").value!==BARD_PASSWORD){
+    $("bardMessage").textContent="Heslo není správné.";
+    $("bardMessage").className="feedback bad";
+    return;
+  }
+
+  bardUnlocked=true;
+
+  const secret=$("classList").lastElementChild;
+  secret.className="class-card";
+  secret.dataset.id="bard";
+  secret.innerHTML=`
+    <span class="emoji">🎵</span>
+    <strong>Bard</strong>
+    <span class="role">${classes.bard.role}</span>
+    <small>${classes.bard.description}</small>`;
+
+  secret.onclick=()=>selectClass("bard");
+
+  $("bardMessage").textContent="Bard odemčen.";
+  $("bardMessage").className="feedback good";
+  $("bardUnlock").classList.add("hidden");
+}
+
+function startGame(){
+  if(!selectedClass)return;
+
+  $("securityMessage").classList.add("hidden");
+  $("equipmentPanel").appendChild($("lootNotice"));
+  $("lootNotice").classList.add("hidden");
+  $("endingLoot").innerHTML="";
+  pendingExit=false;
+  keepScreenOn();
+
+  const c=classes[selectedClass];
+
+  gameState={
+    classId:selectedClass,
+    hero:{
+      hp:c.hp,
+      maxHp:c.hp,
+      atk:c.atk,
+      armor:c.armor,
+      mainStat:c.mainStat,
+      mainName:c.mainName,
+      mainValue:20,
+      tempo:c.tempo,
+      crit:c.crit,
+      critSeverity:c.critSeverity,
+      mastery:c.mastery,
+      shield:0
+    },
+    equipment:{weapon:null,head:null,chest:null,hands:null,legs:null},
+    gold:0,
+    legendaryEffect:null,
+    legendaryUsed:false,
+    mechanicValue:0,
+    markedEnemy:null,
+    buffs:{
+      attackTurns:0,defenseTurns:0,bardTurns:0,arcaneTurns:0,evasionTurns:0,
+      huntTurns:0,regenTurns:0,holyTurns:0
+    },
+    level:1,
+    xp:0,
+    wave:1,
+    totalWaves:Number($("length").value),
+    turn:1,
+    enemies:[],
+    targetIndex:0,
+    currentSkill:null,
+    question:null,
+    questionStart:0,
+    phase:"player",
+    locked:false,
+    cooldownReadyAt:0
+  };
+
+  $("intro").classList.add("hidden");
+  $("ending").classList.add("hidden");
+  $("game").classList.remove("hidden");
+
+  $("heroName").textContent="Hrdina";
+  $("heroClass").textContent=c.emoji+" "+c.name;
+  $("battleLog").textContent="Vstupuješ do první oblasti.";
+
+  spawnWave();
+  updateHud();
+  renderSkills();
+  renderEquipment();
+}
+
+function makeEnemy(base,scale,boss){
+  const diff=$("difficulty").value;
+  const mult=diff==="easy"?.8:diff==="hard"?1.2:1;
+  const hp=Math.round(base.hp*scale*mult);
+
+  return {
+    name:base.name,
+    emoji:base.emoji,
+    hp,
+    maxHp:hp,
+    atk:Math.round(base.atk*scale*mult),
+    armor:Math.round(base.armor*scale),
+    boss
+  };
+}
+
+function spawnWave(){
+  const s=gameState;
+
+  if(s.wave>s.totalWaves){
+    finishGame(true);
+    return;
+  }
+
+  s.enemies=[];
+  if(s.legendaryEffect&&s.legendaryEffect.includes("štít 18"))s.hero.shield+=18;
+  s.targetIndex=0;
+  s.phase="player";
+  s.locked=false;
+
+  const isBoss=s.wave%4===0||s.wave===s.totalWaves;
+
+  if(isBoss){
+    let bossIndex;
+
+    if(s.wave===s.totalWaves){
+      bossIndex=2;
+    }else{
+      bossIndex=Math.min(Math.floor(s.wave/4)-1,1);
+    }
+
+    const base=bosses[bossIndex];
+    const scale=1+(s.wave-4)*.1;
+
+    $("areaTitle").textContent="Závěrečný protivník: "+base.name;
+    $("areaTag").textContent="BOSS";
+
+    $("areaDescription").textContent=
+      s.wave===s.totalWaves
+      ?"Poslední překážka výpravy. Poraz draka a zachraň království."
+      :"Před tebou stojí mocný protivník.";
+
+    s.enemies.push(makeEnemy(base,scale,true));
+
+  }else{
+    const count=s.wave%3===0?3:2;
+    const scale=1+(s.wave-1)*.1;
+
+    $("areaTitle").textContent="Oblast "+s.wave;
+    $("areaTag").textContent="Běžná oblast";
+    $("areaDescription").textContent="Nepřátelé ti brání v cestě.";
+
+    for(let i=0;i<count;i++){
+      s.enemies.push(makeEnemy(pick(creatures),scale,false));
+    }
+  }
+
+  $("battleLog").textContent=isBoss
+    ?"Do cesty se ti postavil boss."
+    :"Objevili se nepřátelé.";
+
+  $("questionBox").classList.add("hidden");
+  drawEnemies();
+  updateHud();
+  renderSkills();
+}
+
+function drawEnemies(){
+  const list=$("enemyList");
+  list.innerHTML="";
+
+  gameState.enemies.forEach((e,i)=>{
+    const dead=e.hp<=0;
+    const card=document.createElement("div");
+
+    card.className="enemy-card"+
+      (i===gameState.targetIndex&&!dead?" target":"")+
+      (dead?" dead":"");
+
+    card.innerHTML=`
+      <div class="enemy-emoji">${e.emoji}</div>
+      <div class="enemy-name">${e.name}</div>
+      <div class="muted small">${e.boss?"BOSS":"Nepřítel"}</div>
+      <div class="small">Životy: ${e.hp} / ${e.maxHp}</div>
+      <div class="bar">
+        <span style="width:${Math.max(0,100*e.hp/e.maxHp)}%"></span>
+      </div>
+      <div class="enemy-info">Útok: ${e.atk} · Obrana: ${e.armor}</div>
+      <div class="enemy-info">
+        ${dead?"Poražen":i===gameState.targetIndex?"Vybraný cíl":"Vybrat cíl"}
+      </div>`;
+
+    if(!dead){
+      card.onclick=()=>{
+        if(gameState.locked||gameState.phase!=="player")return;
+        gameState.targetIndex=i;
+        drawEnemies();
+      };
+    }
+
+    list.appendChild(card);
+  });
+}
+
+function renderSkills(){
+  const c=classes[gameState.classId];
+  const list=$("skillList");
+  list.innerHTML="";
+
+  c.skills.forEach(skill=>{
+    const b=document.createElement("button");
+    b.className="skill-button";
+
+    const cooling=skill.cooldown&&gameState.turn<gameState.cooldownReadyAt;
+
+    b.innerHTML=`
+      <strong>${skill.name}</strong>
+      <small>${skill.text}</small>
+      <small>Obtížnost: ${
+        skill.difficulty==="easy"?"lehká":
+        skill.difficulty==="medium"?"střední":"těžká"
+      }${cooling?" · Nabíjí se":" · Připraveno"}</small>`;
+
+    b.disabled=gameState.locked||gameState.phase!=="player"||!!cooling;
+    b.onclick=()=>chooseSkill(skill);
+
+    list.appendChild(b);
+  });
+}
+
+function chooseSkill(skill){
+  const s=gameState;
+
+  if(s.locked||s.phase!=="player")return;
+  if(skill.cooldown&&s.turn<s.cooldownReadyAt)return;
+  if(skill.target==="one"&&s.enemies.every(e=>e.hp<=0))return;
+
+  if(skill.target==="one"&&
+    (!s.enemies[s.targetIndex]||s.enemies[s.targetIndex].hp<=0)){
+    s.targetIndex=s.enemies.findIndex(e=>e.hp>0);
+  }
+
+  s.currentSkill=skill;
+  s.question=makeQuestion(skill.difficulty);
+  s.phase="player";
+  s.locked=true;
+
+  showQuestion("Útok – "+skill.name,s.question,"Vyřeš příklad a proveď svou akci.");
+}
+
+function showQuestion(title,q,message){
+  $("questionBox").classList.remove("hidden");
+  $("questionTag").textContent=title;
+  $("questionText").textContent=q.text;
+  $("answerArea").innerHTML="";
+
+  if(q.kind==="sign"){
+    const choices=document.createElement("div");
+    choices.className="compare-buttons";
+
+    ["<",">","="].forEach(sign=>{
+      const b=document.createElement("button");
+      b.textContent=sign;
+      b.onclick=()=>submitAnswer(sign);
+      choices.appendChild(b);
+    });
+
+    $("answerArea").appendChild(choices);
+    $("answerButton").classList.add("hidden");
+
+  }else{
+    const input=document.createElement("input");
+    input.id="answerInput";
+    input.type="text";
+    input.placeholder="Tvoje odpověď";
+    input.autocomplete="off";
+
+    $("answerArea").appendChild(input);
+    $("answerButton").classList.remove("hidden");
+
+    input.addEventListener("keydown",e=>{
+      if(e.key==="Enter")checkAnswer();
+    });
+
+    input.focus();
+  }
+
+  $("feedback").textContent=message;
+  $("feedback").className="feedback muted";
+
+  $("timerText").textContent=
+    "Čas řešení ovlivňuje sílu útoku a účinnost obrany.";
+
+  gameState.questionStart=Date.now();
+}
+
+function submitAnswer(raw){
+  const s=gameState;
+  if(!s||!s.locked)return;
+
+  if(!String(raw).trim()){
+    $("feedback").textContent="Nejdřív napiš odpověď.";
+    return;
+  }
+
+  const elapsed=(Date.now()-s.questionStart)/1000;
+  const q=s.question;
+  let correct;
+
+  if(q.kind==="sign"){
+    correct=raw===q.answer;
+  }else{
+    const value=Number(norm(raw));
+    correct=Number.isFinite(value)&&Math.abs(value-q.answer)<.0002;
+  }
+
+  $("timerText").textContent="Čas řešení: "+elapsed.toFixed(1)+" s";
+
+  if(s.phase==="defense"){
+    resolveDefense(correct,elapsed);
+  }else{
+    resolveAction(correct,elapsed);
+  }
+}
+
+function checkAnswer(){
+  const input=$("answerInput");
+  if(input)submitAnswer(input.value);
+}
+
+function qualityFor(elapsed){
+  const tempo=gameState?.hero.tempo||0;
+  const timeBase=elapsed<=10?1.34:elapsed<=20?1.22:elapsed<=35?1.12:elapsed<=60?1.05:1;
+  return 1+(timeBase-1)*(1+tempo/100);
+}
+
+function resolveAction(correct,elapsed){
+  const s=gameState,skill=s.currentSkill;
+  let log="";
+  if(correct){
+    $("feedback").textContent="Správně.";$("feedback").className="feedback good";
+    const quality=qualityFor(elapsed);
+    if(skill.type==="damage")log=playerAttack(skill,quality);
+    else if(skill.type==="heal")log=playerHeal(skill.amount||20);
+    else if(skill.type==="shield")log=playerShield(skill.amount||25);
+    else {activateBuff(skill);log="Aktivoval jsi: "+skill.name+".";}
+    gainXP(8);
+    if(s.legendaryEffect&&s.legendaryEffect.includes("obnoví 12 životů")&&!s.legendaryUsed){hHeal(12);s.legendaryUsed=true;}
+  }else{
+    $("feedback").textContent="Chyba. Správná odpověď: "+s.question.solution;
+    $("feedback").className="feedback bad";log="Akce se nepovedla.";
+  }
+  $("battleLog").textContent=log;
+  if(s.enemies.every(e=>e.hp<=0)){waveComplete();return;}
+  startDefenseQuestion();
+}
+
+function playerAttack(skill,quality){
+  const s=gameState,h=s.hero,b=s.buffs,c=classes[s.classId];
+  let multiplier=1+(h.mainValue*.025);
+  if(b.attackTurns>0)multiplier*=1.35;
+  if(b.bardTurns>0)multiplier*=1.18;
+  if(b.arcaneTurns>0)multiplier*=1.25;
+  if(c.mechanic==="rage")multiplier*=1+s.mechanicValue*.025;
+  if(c.mechanic==="wound")multiplier*=1+Math.max(0,(h.maxHp-h.hp)/h.maxHp)*.65;
+  if(c.mechanic==="combo"&&skill.id==="heavy")multiplier*=1+s.mechanicValue*.16;
+  if(c.mechanic==="curse"&&s.enemies[s.targetIndex]?.curseTurns>0&&skill.id==="heavy")multiplier*=1.35;
+  if(c.mechanic==="mark"&&s.enemies[s.targetIndex]?.marked)multiplier*=1.35;
+  const base=(h.atk*.78+skill.power)*quality*multiplier;
+  let log="";
+  const targets=skill.target==="all"?s.enemies.filter(e=>e.hp>0):[s.enemies[s.targetIndex]];
+  targets.forEach(e=>{
+    if(!e||e.hp<=0)return;
+    let raw=base*(skill.target==="all"?.52:1);
+    let critChance=Math.min(75,h.crit+(b.huntTurns>0?15:0));
+    if(s.legendaryEffect&&s.legendaryEffect.includes("15% poškození"))raw*=1.15;
+    const critical=Math.random()*100<critChance;
+    if(critical)raw*=2+h.critSeverity/100;
+    const damage=Math.max(1,Math.round(raw*100/(100+e.armor*2.5)));
+    e.hp=Math.max(0,e.hp-damage);
+    log+=`${e.name}: −${damage}${critical?" KRITICKÝ ZÁSAH":""}. `;
+    if(c.mechanic==="burn"||c.mechanic==="nature"){
+      const dot=Math.max(2,Math.round((h.mastery*.55+3)*(c.mechanic==="burn"?1.2:.75)));
+      e.dot={damage:dot,turns:c.mechanic==="burn"?3:2};
+      log+=`Efekt způsobí ${dot} poškození za kolo. `;
+    }
+    if(c.mechanic==="wound"||c.mechanic==="curse"){
+      e.dot={damage:Math.max(2,Math.round(h.mastery*.35+4)),turns:3};
+      if(c.mechanic==="curse")e.curseTurns=3;
+    }
+    if(c.mechanic==="mark"&&skill.id==="quick")e.marked=true;
+    if(c.mechanic==="combo")s.mechanicValue=Math.min(5,s.mechanicValue+1);
+    if(c.mechanic==="rage")s.mechanicValue=Math.min(8,s.mechanicValue+1);
+    if(c.mechanic==="faith")s.mechanicValue=Math.min(5,s.mechanicValue+1);
+    if(c.mechanic==="holy")h.hp=Math.min(h.maxHp,h.hp+Math.max(2,Math.round(damage*.12)));
+    if(e.hp===0){log+="Nepřítel poražen! ";gainXP(e.boss?25:8);}
+  });
+  if(c.mechanic==="combo"&&skill.id==="heavy")s.mechanicValue=0;
+  if(c.mechanic==="rage"&&skill.id==="heavy")s.mechanicValue=Math.max(0,s.mechanicValue-3);
+  if(c.mechanic==="song"&&skill.id==="heavy")s.mechanicValue=Math.max(0,s.mechanicValue-3);
+  if(c.mechanic==="faith"&&skill.id==="heavy")h.hp=Math.min(h.maxHp,h.hp+Math.round(h.mastery*.7+5));
+  if(c.mechanic==="holy"&&skill.id==="multi")b.holyTurns=2;
+  drawEnemies();updateHud();return log;
+}
+
+function hHeal(amount){const h=gameState.hero;h.hp=Math.min(h.maxHp,h.hp+amount);updateHud();}
+function playerHeal(amount){
+  const h=gameState.hero;
+  const c=classes[gameState.classId];
+  const heal=Math.round(amount*(1+h.mastery/100+gameState.mechanicValue*.04));
+  const before=h.hp;h.hp=Math.min(h.maxHp,h.hp+heal);
+  if(c.mechanic==="nature")gameState.buffs.regenTurns=3;
+  if(c.mechanic==="faith"){gameState.mechanicValue=Math.max(0,gameState.mechanicValue-1);if(amount>=40)h.shield+=Math.round(18+h.mastery*.3);}
+  if(c.mechanic==="song"){gameState.buffs.bardTurns=3;gameState.mechanicValue=Math.max(0,gameState.mechanicValue-2);}
+  updateHud();return `Obnoveno ${h.hp-before} životů.`;
+}
+function playerShield(amount){
+  const h=gameState.hero;const value=Math.round(amount*(1+h.mastery/150));
+  h.shield+=value;gameState.buffs.defenseTurns=Math.max(gameState.buffs.defenseTurns,1);
+  updateHud();return `Získal jsi štít o síle ${value}.`;
+}
+function activateBuff(skill){
+  const s=gameState,b=s.buffs,c=classes[s.classId];
+  s.cooldownReadyAt=s.turn+(skill.cooldown||4);
+  if(skill.buff==="rage"){s.mechanicValue=8;b.attackTurns=2;}
+  if(skill.buff==="evasion")b.evasionTurns=1;
+  if(skill.buff==="arcane")b.arcaneTurns=2;
+  if(skill.buff==="fortify"){s.hero.shield+=Math.round(32+s.hero.mastery*.8);b.defenseTurns=2;}
+  if(skill.buff==="hunt"){b.huntTurns=3;const e=s.enemies[s.targetIndex];if(e)e.marked=true;}
+  if(skill.buff==="bloodlust"){s.hero.hp=Math.max(1,s.hero.hp-10);b.attackTurns=3;}
+  if(c.mechanic==="song"){b.bardTurns=3;s.hero.hp=Math.min(s.hero.maxHp,s.hero.hp+Math.round(18+s.hero.mastery*.5));}
+  updateHud();renderSkills();
+}
+
+function startDefenseQuestion(){
+  const s=gameState;
+
+  s.phase="defense";
+  s.locked=true;
+  s.question=makeQuestion("medium");
+
+  showQuestion(
+    "Obrana – nepřátelé útočí",
+    s.question,
+    "Vypočítej příklad. Rychlejší správná odpověď sníží poškození."
+  );
+}
+
+function resolveDefense(correct,elapsed){
+  let multiplier=1;
+
+  if(correct){
+    const tempoBonus=Math.min(.12,gameState.hero.tempo/250);
+    if(elapsed<=10)multiplier=.34-tempoBonus;
+    else if(elapsed<=20)multiplier=.48-tempoBonus;
+    else if(elapsed<=35)multiplier=.64-tempoBonus;
+    else if(elapsed<=60)multiplier=.82-tempoBonus;
+    else multiplier=.92-tempoBonus;
+    multiplier=Math.max(.2,multiplier);
+
+    $("feedback").textContent="Úspěšná obrana. Snížil jsi poškození.";
+    $("feedback").className="feedback good";
+
+  }else{
+    $("feedback").textContent=
+      "Obrana se nepovedla. Správná odpověď: "+gameState.question.solution;
+    $("feedback").className="feedback bad";
+  }
+
+  gameState.locked=false;
+  enemyAttack(multiplier);
+
+  if(gameState.enemies.every(e=>e.hp<=0)){waveComplete();return;}
+  if(gameState.hero.hp<=0){
+    finishGame(false);
+    return;
+  }
+
+  gameState.turn++;
+  gameState.phase="player";
+
+  $("questionBox").classList.add("hidden");
+  drawEnemies();
+  updateHud();
+  renderSkills();
+}
+
+function enemyAttack(multiplier){
+  const s=gameState,h=s.hero,c=classes[s.classId];let total=0,details=[];
+  s.enemies.filter(e=>e.hp>0).forEach(e=>{
+    if(e.dot&&e.dot.turns>0){e.hp=Math.max(0,e.hp-e.dot.damage);details.push(`${e.name} utrpěl ${e.dot.damage} poškození z efektu.`);e.dot.turns--;if(e.hp===0){gainXP(e.boss?25:8);return;}}
+    if(e.hp<=0)return;
+    let damage=Math.max(1,Math.round(e.atk*100/(100+h.armor*2.5)*multiplier));
+    if(s.buffs.defenseTurns>0)damage=Math.max(1,Math.round(damage*.55));
+    if(s.buffs.evasionTurns>0)damage=Math.round(damage*.25);
+    if(c.mechanic==="block")damage=Math.max(1,Math.round(damage*.78));
+    if(c.mechanic==="holy"&&s.buffs.holyTurns>0)damage=Math.max(1,Math.round(damage*.65));
+    const absorbed=Math.min(h.shield,damage);h.shield-=absorbed;damage-=absorbed;
+    h.hp=Math.max(0,h.hp-damage);total+=damage;
+    details.push(`${e.name} způsobil ${damage} poškození${absorbed?` (štít pohltil ${absorbed})`:""}.`);
+  });
+  if(s.buffs.defenseTurns>0)s.buffs.defenseTurns--;
+  if(s.buffs.attackTurns>0)s.buffs.attackTurns--;
+  if(s.buffs.bardTurns>0)s.buffs.bardTurns--;
+  if(s.buffs.arcaneTurns>0)s.buffs.arcaneTurns--;
+  if(s.buffs.evasionTurns>0)s.buffs.evasionTurns--;
+  if(s.buffs.huntTurns>0)s.buffs.huntTurns--;
+  if(s.buffs.holyTurns>0)s.buffs.holyTurns--;
+  if(s.buffs.regenTurns>0){const heal=Math.max(2,Math.round(h.mastery*.35+3));h.hp=Math.min(h.maxHp,h.hp+heal);s.buffs.regenTurns--;details.push(`Příroda obnovila ${heal} životů.`);}
+  $("battleLog").textContent=details.join(" ")+` Celkem utržené poškození: ${total}.`;
+  drawEnemies();updateHud();
+}
+
+function gainXP(amount){
+  const s=gameState;
+  s.xp+=amount;
+
+  let leveled=false;
+
+  while(s.xp>=s.level*35){
+    s.xp-=s.level*35;
+    s.level++;
+    s.hero.maxHp+=10;
+    s.hero.atk+=1.5;
+    s.hero.armor+=.6;
+    s.hero.mainValue+=2;
+    s.hero.mastery+=1;
+    s.hero.hp=s.hero.maxHp;
+    leveled=true;
+  }
+
+  if(leveled){
+    $("battleLog").textContent+=
+      " Nová úroveň! Životy byly plně obnoveny.";
+  }
+
+  updateHud();
+}
+
+function waveComplete(){
+  const s=gameState;
+
+  gainXP(12);
+  dropLoot(s.enemies.some(e=>e.boss));
+
+  if(s.wave>=s.totalWaves){
+    finishGame(true);
+    return;
+  }
+
+  s.wave++;
+  s.legendaryUsed=false;
+
+  s.hero.hp=Math.min(
+    s.hero.maxHp,
+    s.hero.hp+Math.ceil(s.hero.maxHp*.08)
+  );
+
+  s.cooldownReadyAt=0;
+  spawnWave();
+}
+
+function updateHud(){
+  if(!gameState)return;
+
+  const s=gameState;
+  const h=s.hero;
+
+  $("heroLevel").textContent="Úroveň "+s.level;
+  $("waveProgress").textContent=`Oblast ${s.wave} / ${s.totalWaves}`;
+  $("hpValue").textContent=`${h.hp} / ${h.maxHp}`;
+  $("atkValue").textContent=h.atk;
+  $("armorValue").textContent=Math.round(h.armor);
+  $("mainStatValue").textContent=Math.round(h.mainValue);
+  $("mainStatName").textContent=h.mainName;
+  $("speedValue").textContent=Math.round(h.tempo)+" %";
+  $("critValue").textContent=Math.round(h.crit)+" %";
+  $("critDamageValue").textContent=(200+Math.round(h.critSeverity))+" %";
+  $("masteryValue").textContent=Math.round(h.mastery);
+  $("xpValue").textContent=`${s.xp} / ${s.level*35}`;
+  if($("goldValue"))$("goldValue").textContent="Zlato: "+s.gold;
+
+  $("heroBar").style.width=Math.max(0,100*h.hp/h.maxHp)+"%";
+
+  const status=[];
+
+  if(s.buffs.attackTurns>0){
+    status.push("Posílený útok: "+s.buffs.attackTurns+" kola");
+  }
+
+  if(s.buffs.defenseTurns>0){
+    status.push("Posílená obrana: "+s.buffs.defenseTurns+" kola");
+  }
+
+  if(s.buffs.bardTurns>0)status.push("Hrdinská balada: "+s.buffs.bardTurns+" kola");
+  if(h.shield>0)status.push("Štít: "+h.shield);
+  if(s.mechanicValue>0)status.push("Třída: "+s.mechanicValue);
+  if(s.buffs.regenTurns>0)status.push("Obnova: "+s.buffs.regenTurns+" kola");
+
+  $("specialStatus").textContent=
+    status.join(" · ")||"Žádná aktivní vylepšení.";
+}
+
+const slotNames={weapon:"Zbraň",head:"Hlava",chest:"Hrudník",hands:"Ruce",legs:"Nohy"};
+const rarities=[
+  {id:"common",name:"Šedá",chance:45,mult:1,color:"common"},
+  {id:"uncommon",name:"Zelená",chance:30,mult:1.35,color:"uncommon"},
+  {id:"rare",name:"Modrá",chance:15,mult:1.8,color:"rare"},
+  {id:"epic",name:"Fialová",chance:8,mult:2.35,color:"epic"},
+  {id:"legendary",name:"Legendární",chance:2,mult:3.1,color:"legendary"}
+];
+const itemNames={weapon:["Čepel","Hůl","Dlouhý luk","Válečné kladivo","Runová dýka"],head:["Kapuce","Přilba","Koruna","Maska"],chest:["Kyrys","Robe","Kožená zbroj","Plášť"],hands:["Rukavice","Nátepníky","Bojové omotávky"],legs:["Náholenice","Kalhoty","Greaves"]};
+function rollRarity(){let n=Math.random()*100;for(const r of rarities){n-=r.chance;if(n<0)return r;}return rarities[0];}
+function randomSecondary(){return pick(["tempo","crit","critSeverity","mastery"]);}
+function statLabel(k){return ({tempo:"Tempo",crit:"Kritická šance",critSeverity:"Kritické poškození",mastery:"Mistrovství"})[k]||k;}
+function makeItem(forceRarity=null){
+  const c=classes[gameState.classId];let rarity=forceRarity||rollRarity();
+  let slot=pick(Object.keys(slotNames));
+  if(rarity.id==="common"&&slot==="weapon")slot=pick(["head","chest","hands","legs"]);
+  const main=rarity.id==="common"?0:Math.round((3+gameState.level*.8)*rarity.mult);
+  const secondaries={};
+  if(rarity.id!=="common"){
+    let a=randomSecondary(),b=randomSecondary();while(b===a)b=randomSecondary();
+    const base=Math.round((2+gameState.level*.25)*rarity.mult);
+    secondaries[a]=base;secondaries[b]=Math.max(1,Math.round(base*(a=== "crit"||b==="crit"?.55:1)));
+  }
+  const item={id:Date.now()+Math.random(),slot,slotName:slotNames[slot],name:pick(itemNames[slot]),rarity:rarity.id,rarityName:rarity.name,mult:rarity.mult,mainStat:c.mainStat,mainName:c.mainName,main,secondaries,legendary:null};
+  if(rarity.id==="legendary"){
+    const effects=["První správná odpověď v každé oblasti obnoví 12 životů.","Kritické zásahy způsobí další 15% poškození.","Mistrovství je zvýšeno o 8 bodů.","Na začátku každého souboje získáš štít 18."];
+    item.legendary=pick(effects);
+  }
+  return item;
+}
+function itemScore(item){if(!item)return 0;return item.main*2+Object.values(item.secondaries).reduce((a,b)=>a+b,0)+(item.rarity==="legendary"?15:0);}
+function itemStatsText(item){if(!item)return "Prázdný slot";let a=[];if(item.main)a.push(`${item.mainName} +${item.main}`);for(const [k,v] of Object.entries(item.secondaries))a.push(`${statLabel(k)} +${v}`);if(item.legendary)a.push("★ "+item.legendary);return a.join(" · ")||"Základní zbroj";}
+function renderEquipment(){
+  if(!gameState)return;const box=$("equipmentList");box.innerHTML="";
+  for(const slot of Object.keys(slotNames)){const it=gameState.equipment[slot];const div=document.createElement("div");div.className="equipment-slot";
+    div.innerHTML=`<div class="muted small">${slotNames[slot]}</div><strong class="${it?`rarity-${it.rarity}`:""}">${it?it.name:"Nevybaveno"}</strong><div class="statline">${it?it.rarityName+" předmět":"—"}</div><div class="statline">${it?itemStatsText(it):""}</div>`;box.appendChild(div);}
+}
+function applyItemStats(item,sign){const h=gameState.hero;if(!item)return;if(item.main)h.mainValue+=item.main*sign;for(const [k,v] of Object.entries(item.secondaries))h[k]+=v*sign;if(item.slot==="chest"||item.slot==="head"||item.slot==="legs"||item.slot==="hands")h.armor+=Math.round(item.mult*2)*sign;}
+function equipItem(item){
+  const old=gameState.equipment[item.slot];
+  if(old){applyItemStats(old,-1);if(old.legendary&&old.legendary.includes("Mistrovství"))gameState.hero.mastery-=8;}
+  gameState.equipment[item.slot]=item;applyItemStats(item,1);
+  if(item.legendary&&item.legendary.includes("Mistrovství"))gameState.hero.mastery+=8;
+  gameState.legendaryEffect=Object.values(gameState.equipment).find(x=>x&&x.legendary)?.legendary||null;
+  renderEquipment();updateHud();$("lootNotice").classList.add("hidden");$("battleLog").textContent=`Nasadil jsi: ${item.rarityName} ${item.name}.`;
+}
+function dropLoot(boss){
+  if(!boss&&Math.random()>.72){gameState.gold+=8+gameState.wave*2;$("battleLog").textContent+=" Získal jsi zlato.";updateHud();return;}
+  const item=makeItem();const notice=$("lootNotice");notice.classList.remove("hidden");
+  notice.innerHTML=`<strong class="rarity-${item.rarity}">Nález: ${item.rarityName} ${item.name}</strong><div class="statline">Slot: ${item.slotName}</div><div class="statline">${itemStatsText(item)}</div><div class="loot-actions"><button id="equipLoot" class="primary">Nasadit</button><button id="sellLoot">Prodat za ${item.rarity==="legendary"?80:item.rarity==="epic"?45:item.rarity==="rare"?25:item.rarity==="uncommon"?12:5} zlata</button></div>`;
+  $("equipLoot").onclick=()=>equipItem(item);
+  $("sellLoot").onclick=()=>{const price=item.rarity==="legendary"?80:item.rarity==="epic"?45:item.rarity==="rare"?25:item.rarity==="uncommon"?12:5;gameState.gold+=price;notice.classList.add("hidden");updateHud();$("battleLog").textContent=`Předmět prodán za ${price} zlata.`;};
+}
+
+function finishGame(won){
+  releaseScreenLock();
+
+  $("game").classList.add("hidden");
+  $("ending").classList.remove("hidden");
+
+  $("endingTitle").textContent=won
+    ?"VÍTĚZSTVÍ – KRÁLOVSTVÍ JE ZACHRÁNĚNO"
+    :"Konec výpravy";
+
+  $("endingText").textContent=won
+    ?`Porazil jsi Draka desetinných čísel! Dokončil jsi všech ${gameState.totalWaves} oblastí, dosáhl úrovně ${gameState.level} a získal ${gameState.gold} zlata. Krystal je v bezpečí.`
+    :`Padl jsi v boji. Dosáhl jsi oblasti ${gameState.wave} a úrovně ${gameState.level}.`;
+  if(!$("lootNotice").classList.contains("hidden"))$("endingLoot").appendChild($("lootNotice"));
+}
+
+function returnToMenu(){
+  releaseScreenLock();
+
+  gameState=null;
+  selectedClass=null;
+  pendingExit=false;
+
+  $("ending").classList.add("hidden");
+  $("game").classList.add("hidden");
+  $("intro").classList.remove("hidden");
+  $("securityMessage").classList.add("hidden");
+
+  $("startGame").disabled=true;
+  $("classDescription").textContent="Nejprve si vyber povolání.";
+
+  document.querySelectorAll(".class-card").forEach(b=>{
+    b.classList.remove("selected");
+  });
+}
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){
+    if(gameState){
+      pendingExit=true;
+    }
+  }else if(pendingExit&&gameState){
+    abandonGame();
+  }else if(gameState){
+    keepScreenOn();
+  }
+});
+
+window.addEventListener("pagehide",()=>{
+  if(gameState){
+    pendingExit=true;
+  }
+});
+
+window.addEventListener("pageshow",()=>{
+  if(gameState&&document.visibilityState==="visible"){
+    keepScreenOn();
+  }
+});
+
+$("hideMultiplayer").addEventListener("change",e=>{$("multiplayerNotice").classList.toggle("hidden",e.target.checked);});
+$("unlockBard").onclick=unlockBard;
+$("startGame").onclick=startGame;
+$("answerButton").onclick=checkAnswer;
+$("returnButton").onclick=returnToMenu;
+
+renderClasses();
+</script>
+</body>
+</html>
