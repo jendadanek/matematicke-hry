@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPG Raid V3 – Nábor do výpravy</title>
+<style>
+:root{--bg:#101827;--panel:#1b2a40;--panel2:#263b55;--gold:#f2c66d;--text:#f2f5fa;--muted:#aebdd0;--green:#65d6a0;--blue:#79baff;--red:#ff8585;--border:#405873}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px;min-height:100vh;color:var(--text);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(ellipse at 50% -15%,#405c7e 0%,#1b2a40 42%,#101827 78%)}
+main{max-width:1120px;margin:auto}.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.04;letter-spacing:-.04em;margin:8px 0 12px;color:var(--gold)}
+h2{margin:0 0 12px;font-size:1.35rem}p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:.9rem}
+.hero{padding:28px 30px;border:1px solid #58708b;border-radius:20px;background:linear-gradient(135deg,#263d59dd,#17263add),radial-gradient(circle at 85% 20%,#b9853233,transparent 35%);box-shadow:0 16px 40px #0005;position:relative;overflow:hidden}
+.hero:after{content:"⚔";position:absolute;right:5%;top:3%;font-size:clamp(6rem,18vw,12rem);opacity:.08;transform:rotate(-15deg);pointer-events:none}
+.hero p{max-width:680px}.tagline{font-size:1.1rem;color:#d9e3ef}
+.panel{background:linear-gradient(145deg,#20334d,#19283d);border:1px solid var(--border);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 8px 24px #0003}
+.notice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.notice{border-radius:13px;padding:15px;background:#263b55;border:1px solid #536b85;display:flex;gap:12px;align-items:flex-start}
+.notice .icon{font-size:2rem;line-height:1.2}.notice strong{color:var(--gold);display:block;font-size:1.05rem}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+label{display:block;font-weight:700;margin-bottom:6px}input{width:100%;padding:12px 14px;border-radius:9px;border:1px solid #8a9bb0;background:#f5f7fb;color:#172336;font:inherit}
+.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+.class-card{min-height:148px;text-align:left;padding:15px;border-radius:13px;border:2px solid #405877;background:linear-gradient(145deg,#304965,#243950);color:var(--text);cursor:pointer;font:inherit;transition:.15s}
+.class-card:hover{border-color:#819bb6;background:#354f6c}.class-card.selected{border-color:var(--gold);background:#35465b;box-shadow:0 0 0 2px #f2c66d22}
+.class-card .emoji{display:block;font-size:2rem;margin-bottom:5px}.class-card strong{display:block;color:var(--gold);font-size:1.08rem}.class-card .role{font-size:.82rem;color:#d4dfeb}.class-card small{display:block;color:var(--muted);margin-top:7px;line-height:1.4}
+button.action{padding:12px 18px;border-radius:10px;border:1px solid #607c9a;background:#304f70;color:white;font:700 1rem system-ui;cursor:pointer}
+button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#17120a;border-color:#d5a44d}button.primary:hover{background:#d19b43}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.status{padding:11px 14px;border-radius:10px;background:#152337;border:1px solid #405873;color:var(--muted);margin-top:12px}
+.status.good{color:var(--green);border-color:#39775f}.status.bad{color:var(--red);border-color:#874b4b}
+.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-top:12px}
+.player{background:#263b55;border:1px solid #405873;border-radius:10px;padding:10px}.player strong{display:block}.player span{font-size:.83rem;color:var(--muted)}
+.footer{color:#8fa3ba;text-align:center;padding:20px 0 6px;font-size:.82rem}
+.hidden{display:none!important}
+
+.teacher-entry{display:flex;justify-content:flex-end;margin-top:14px}
+.teacher-panel{border-color:#8b7447;background:linear-gradient(145deg,#2b3544,#202b3c)}
+.teacher-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.teacher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
+.metric{background:#152337;border:1px solid #405873;border-radius:11px;padding:12px}
+.metric strong{display:block;color:var(--gold);font-size:1.35rem}
+.timerbox{margin:14px 0;padding:18px;border-radius:14px;background:#152337;border:1px solid #58708b;text-align:center}
+.timer{font-size:clamp(2.8rem,8vw,4.5rem);font-weight:900;line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums}
+.timer.running{color:var(--green)}
+.teacher-note{border-left:3px solid var(--gold);padding:9px 12px;background:#152337;color:var(--muted);font-size:.9rem}
+
+@media(max-width:650px){.hero{padding:22px 18px}.notice-grid,.formrow{grid-template-columns:1fr}.panel{padding:16px}.class-card{min-height:130px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="eyebrow">Školní herna · Kooperativní raid</div>
+    <h1>RPG RAID V3</h1>
+    <p class="tagline">Jedna družina. Jeden boss. Společný boj, ve kterém rozhoduje spolupráce i matematika.</p>
+    <p class="muted">Připrav se na výpravu, vyber si povolání a pomoz celé partě porazit bosse.</p>
+  </header>
+
+  <div class="teacher-entry">
+    <button class="action" id="teacherToggle">🎓 Učitelský panel</button>
+  </div>
+
+  <section class="panel teacher-panel hidden" id="teacherLogin">
+    <div class="teacher-head">
+      <h2>Učitelský účet</h2>
+      <button class="action" id="teacherClose">Zavřít</button>
+    </div>
+    <p class="muted">Přihlas se školním učitelským účtem vytvořeným ve Firebase.</p>
+    <div class="formrow">
+      <div><label for="teacherEmail">E-mail</label><input id="teacherEmail" type="email" autocomplete="username" placeholder="učitelský e-mail"></div>
+      <div><label for="teacherPassword">Heslo</label><input id="teacherPassword" type="password" autocomplete="current-password" placeholder="Heslo"></div>
+    </div>
+    <div class="actions"><button class="action primary" id="teacherLoginBtn">Přihlásit učitele</button></div>
+    <div id="teacherLoginStatus" class="status" role="status">Přihlášení je ověřováno přes Firebase.</div>
+  </section>
+
+  <section class="panel teacher-panel hidden" id="teacherDashboard">
+    <div class="teacher-head">
+      <div>
+        <div class="eyebrow">Správa výpravy</div>
+        <h2>Učitelský panel</h2>
+      </div>
+      <button class="action" id="teacherLogout">Zavřít panel</button>
+    </div>
+    <div class="teacher-grid">
+      <div class="metric"><span class="muted small">Stav raidu</span><strong id="raidStatus">Raid není založen</strong></div>
+      <div class="metric"><span class="muted small">Kód raidu</span><strong id="teacherRaidCode">—</strong></div>
+      <div class="metric"><span class="muted small">Přihlášení hráči</span><strong id="playerCount">0</strong></div>
+    </div>
+    <div class="actions">
+      <button class="action primary" id="createRaid">＋ Založit nový raid</button>
+    </div>
+    <div id="raidControls" class="hidden">
+      <h2 style="margin-top:20px">Řízení přípravy</h2>
+      <p class="muted small">Po spuštění přípravy dostanou hráči jednu společnou minutu na nákup výbavy.</p>
+      <div class="timerbox">
+        <div class="muted small" id="phaseLabel">Čeká se na spuštění přípravy</div>
+        <div class="timer" id="prepTimer">01:00</div>
+        <div class="muted small" id="timerHint">Odpočet začne až po pokynu učitele.</div>
+      </div>
+      <div class="actions">
+        <button class="action primary" id="startPrep" disabled>Spustit 60sekundový nákup</button>
+        <button class="action" id="finishPrep" disabled>Ukončit nákup předčasně</button>
+        <button class="action primary" id="startRaid" disabled>Spustit raid</button>
+      </div>
+      <div id="teacherStatus" class="status">Nejprve založ nový raid.</div>
+    </div>
+    <div class="teacher-note" style="margin-top:14px">Raidy a jejich fáze se ukládají do Firebase. Přehled připojených hráčů se průběžně synchronizuje. Samotný bojový systém zatím není implementován.</div>
+    <h2 style="margin-top:20px">Připojení hráči</h2><div id="teacherRoster" class="roster"><div class="muted small">Zatím nikdo.</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Než vstoupíš do raidu</h2>
+    <div class="notice-grid">
+      <div class="notice"><div class="icon">🛡️</div><div><strong>Parta potřebuje 2 tanky</strong><span class="small">Tanci chrání ostatní hráče a pomocí Tauntu přebírají pozornost bosse.</span></div></div>
+      <div class="notice"><div class="icon">✨</div><div><strong>1 healer na každých 5 hráčů</strong><span class="small">Například pro 10 hráčů doporučujeme alespoň 2 healery.</span></div></div>
+    </div>
+    <p class="muted small">Jde o doporučené složení družiny. Výběr povolání není omezený a do raidu můžeš vstoupit i bez ideálního počtu rolí.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Jak funguje střídání tanků?</h2>
+    <div class="notice-grid">
+      <div class="notice"><div class="icon">🛡️</div><div><strong>Zátěž roste s každým zásahem</strong><span class="small">Každý další zásah bosse do stejného tanka je o 12 % silnější. Zátěž se může zvýšit nejvýše na 8 stupňů.</span></div></div>
+      <div class="notice"><div class="icon">🚨</div><div><strong>Včasné upozornění</strong><span class="small">Po 3 zásazích se upozorní aktivní tank i jeho spoluhráč. Při 5 stupních zátěže přijde kritické varování.</span></div></div>
+    </div>
+    <p class="muted small">Druhý tank použije Taunt a převezme bosse. Taunt bude mít předběžně 12sekundový cooldown. Po převzetí se zátěž předchozího tanka vynuluje. Čísla se ověří v testovacím raidu.</p>
+  </section>
+
+  <section class="panel">
+    <h2>1. Jak ti máme říkat?</h2>
+    <div class="formrow">
+      <div><label for="nickname">Herní přezdívka</label><input id="nickname" maxlength="18" autocomplete="nickname" placeholder="Např. Matematický drak"></div>
+      <div><label for="raidCode">Kód raidu</label><input id="raidCode" maxlength="16" placeholder="Zadá učitel" autocomplete="off"></div>
+    </div>
+    <p class="muted small">Zvol si slušnou přezdívku. Učitel může nevhodnou přezdívku odmítnout nebo hráče z raidu odebrat.</p>
+  </section>
+
+  <section class="panel">
+    <h2>2. Vyber si povolání</h2>
+    <div class="classes" id="classList">
+      <button class="class-card" data-class="guardian"><span class="emoji">🛡️</span><strong>Ochránce</strong><span class="role">TANK · Síla</span><small>Odolný bojovník, který chrání družinu a poutá pozornost bosse.</small></button>
+      <button class="class-card" data-class="paladin"><span class="emoji">⚔️</span><strong>Paladin</strong><span class="role">TANK · Síla</span><small>Obrněný ochránce, který spojuje výdrž s útočnými schopnostmi.</small></button>
+      <button class="class-card" data-class="cleric"><span class="emoji">✨</span><strong>Klerik</strong><span class="role">HEALER · Léčení</span><small>Okamžitě léčí jednotlivce i skupinu a dokáže oživovat padlé.</small></button>
+      <button class="class-card" data-class="druid"><span class="emoji">🌿</span><strong>Druid</strong><span class="role">HEALER · Léčení v čase</span><small>Obnovuje životy postupně a chrání tank trnitou kůrou.</small></button>
+      <button class="class-card" data-class="priest"><span class="emoji">🕊️</span><strong>Strážce úsvitu</strong><span class="role">PODPORA · Štíty</span><small>Proměňuje útoky v ochranné štíty a chrání družinu před poškozením.</small></button>
+      <button class="class-card" data-class="bard"><span class="emoji">🎵</span><strong>Bard</strong><span class="role">PODPORA · Posílení</span><small>Posiluje útočníky i tanky a pomáhá léčitelům s manou.</small></button>
+      <button class="class-card" data-class="warrior"><span class="emoji">⚔️</span><strong>Válečník</strong><span class="role">DPS · Síla</span><small>Silné fyzické útoky a ničivé údery.</small></button>
+      <button class="class-card" data-class="assassin"><span class="emoji">🗡️</span><strong>Stínový lovec</strong><span class="role">DPS · Obratnost</span><small>Rychlé zásahy, komba a nebezpečné zakončení.</small></button>
+      <button class="class-card" data-class="mage"><span class="emoji">🧙</span><strong>Mág</strong><span class="role">DPS · Inteligence</span><small>Silná kouzla a plošné poškození.</small></button>
+      <button class="class-card" data-class="ranger"><span class="emoji">🏹</span><strong>Hraničář</strong><span class="role">DPS · Obratnost</span><small>Přesné střely a označování nebezpečných cílů.</small></button>
+      <button class="class-card" data-class="berserker"><span class="emoji">🪓</span><strong>Berserker</strong><span class="role">DPS · Síla</span><small>Riskantní bojovník, který je nebezpečnější s ubývajícími životy.</small></button>
+      <button class="class-card" data-class="warlock"><span class="emoji">🔮</span><strong>Zaklínač kleteb</strong><span class="role">DPS · Inteligence</span><small>Oslabuje bosse kletbami a vysává z něj život.</small></button>
+    </div>
+    <div class="actions">
+      <button class="action primary" id="joinBtn" disabled>Vstoupit do přípravné místnosti</button>
+      <button class="action" id="clearBtn">Zrušit výběr</button>
+    </div>
+    <div id="feedback" class="status" role="status" aria-live="polite">Vyplň přezdívku a vyber si povolání.</div>
+  </section>
+
+  <section class="panel hidden" id="previewPanel">
+    <h2>Tvá postava je připravena</h2>
+    <div id="preview"></div>
+    <p class="muted small" id="playerJoinStatus">Připojení k raidu probíhá přes Firebase.</p>
+    <button class="action" id="backBtn">Upravit postavu</button>
+  </section>
+  <div class="footer">RPG Raid V3 · První hratelný základ rozhraní</div>
+</main>
+<script type="module">
+// Firebase základ – připojení projektu RPG Raid V3.
+// Zatím pouze inicializujeme SDK; přístup k databázi zůstává uzamčený,
+// dokud nenastavíme ověřování uživatelů a bezpečnostní pravidla.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import { getDatabase, ref, get, set, update, onValue, off } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB1DG_GK7vYuxR5VK_lHnZIDEYnW-H1xGU",
+  authDomain: "mmo-matematika.firebaseapp.com",
+  databaseURL: "https://mmo-matematika-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "mmo-matematika",
+  storageBucket: "mmo-matematika.firebasestorage.app",
+  messagingSenderId: "805642796770",
+  appId: "1:805642796770:web:8cc340f81a6849a60d28bb",
+  measurementId: "G-0EQTPWM9HB"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const firebaseDatabase = getDatabase(firebaseApp);
+const firebaseAuth = getAuth(firebaseApp);
+window.firebaseServices = { app: firebaseApp, database: firebaseDatabase, auth: firebaseAuth };
+window.raidFirebase = { ref, get, set, update, onValue, off, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged };
+console.info("Firebase SDK je inicializované pro RPG Raid V3.");
+</script>
+
+<script>
+"use strict";
+const RAID_TANK_RULES = Object.freeze({strainPerBossHit:1,damageIncreasePerStrain:0.12,maxStrain:8,warningAtStrain:3,criticalAtStrain:5,tauntCooldownSeconds:12,strainResetOnTaunt:true});
+const TANK_BASE_STATS = Object.freeze({guardian:{name:"Ochránce",hp:172,armor:18},paladin:{name:"Paladin",hp:155,armor:14}});
+const PREPARATION_SECONDS = 60;
+const TEACHER_UID = "pwlPEBt9E2SNpYEMfNVfkAArbWw1";
+const classes = {guardian:["Ochránce","🛡️","TANK"],paladin:["Paladin","⚔️","TANK"],cleric:["Klerik","✨","HEALER"],druid:["Druid","🌿","HEALER"],priest:["Strážce úsvitu","🕊️","PODPORA"],bard:["Bard","🎵","PODPORA"],warrior:["Válečník","⚔️","DPS"],assassin:["Stínový lovec","🗡️","DPS"],mage:["Mág","🧙","DPS"],ranger:["Hraničář","🏹","DPS"],berserker:["Berserker","🪓","DPS"],warlock:["Zaklínač kleteb","🔮","DPS"]};
+const $ = id => document.getElementById(id);
+const fb = window.raidFirebase, auth = window.firebaseServices.auth, db = window.firebaseServices.database;
+let selected=null, currentUser=null, currentRaidCode=null, raidListener=null, prepTicker=null, localPhase="none";
+function status(id,msg,good=false){$(id).className="status"+(good?" good":" bad");$(id).textContent=msg;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function updateJoin(){const nick=$("nickname").value.trim();$("joinBtn").disabled=!(nick.length>=2&&selected);}
+document.querySelectorAll(".class-card").forEach(card=>card.addEventListener("click",()=>{document.querySelectorAll(".class-card").forEach(c=>c.classList.remove("selected"));card.classList.add("selected");selected=card.dataset.class;status("feedback","Vybráno: "+classes[selected][0]+".",true);updateJoin();}));
+$("nickname").addEventListener("input",updateJoin);
+$("clearBtn").addEventListener("click",()=>{selected=null;document.querySelectorAll(".class-card").forEach(c=>c.classList.remove("selected"));status("feedback","Výběr byl zrušen.");updateJoin();});
+function showTeacherLogin(show){$("teacherLogin").classList.toggle("hidden",!show);if(!show&& !currentUser) $("teacherDashboard").classList.add("hidden");}
+$("teacherToggle").addEventListener("click",()=>showTeacherLogin(true));
+$("teacherClose").addEventListener("click",()=>showTeacherLogin(false));
+$("teacherLoginBtn").addEventListener("click",async()=>{
+ const email=$("teacherEmail").value.trim(), password=$("teacherPassword").value;
+ if(!email||!password){status("teacherLoginStatus","Vyplň e-mail a heslo.");return;}
+ try{const cred=await fb.signInWithEmailAndPassword(auth,email,password);if(cred.user.uid!==TEACHER_UID){await fb.signOut(auth);throw new Error("Tento účet nemá oprávnění učitele.");}status("teacherLoginStatus","Učitelský účet byl ověřen.",true);}
+ catch(e){status("teacherLoginStatus",friendlyError(e));}
+});
+function friendlyError(e){const c=e?.code||"";if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found"))return "Nesprávný e-mail nebo heslo.";if(c.includes("too-many-requests"))return "Příliš mnoho pokusů. Zkus to později.";return e?.message||"Přihlášení se nezdařilo.";}
+fb.onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ const isTeacher=!!user&&user.uid===TEACHER_UID&&!user.isAnonymous;
+ if(isTeacher){$("teacherLogin").classList.add("hidden");$("teacherDashboard").classList.remove("hidden");$("teacherToggle").textContent="🎓 Učitelský panel – přihlášen";}
+ else{$("teacherDashboard").classList.add("hidden");$("teacherToggle").textContent="🎓 Učitelský panel";if(user?.isAnonymous)console.info("Hráč přihlášen anonymně.");}
+});
+function makeRaidCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c;}
+async function createRaid(){if(!currentUser||currentUser.uid!==TEACHER_UID)throw new Error("Nejsi přihlášen jako učitel.");let code,path,snap;for(let i=0;i<8;i++){code=makeRaidCode();path=`raids/${code}`;snap=await fb.get(fb.ref(db,path));if(!snap.exists())break;code=null;}if(!code)throw new Error("Nepodařilo se vytvořit jedinečný kód. Zkus to znovu.");const now=Date.now();await fb.set(fb.ref(db,`${path}/meta`),{teacherUid:TEACHER_UID,phase:"waiting",createdAt:now,prepEndsAt:null,updatedAt:now});currentRaidCode=code;$("teacherRaidCode").textContent=code;$("raidCode").value=code;$("raidControls").classList.remove("hidden");status("teacherStatus","Raid byl založen. Kód předej hráčům.",true);watchRaid(code);}
+function watchRaid(code){if(raidListener){fb.off(fb.ref(db,`raids/${currentRaidCode}/meta`));fb.off(fb.ref(db,`raids/${currentRaidCode}/players`));}currentRaidCode=code;fb.onValue(fb.ref(db,`raids/${code}/meta`),snap=>{const m=snap.val();if(!m)return;localPhase=m.phase;renderPhase(m);});fb.onValue(fb.ref(db,`raids/${code}/players`),snap=>{const players=snap.val()||{};const entries=Object.entries(players);$("playerCount").textContent=String(entries.length);$("teacherRoster").innerHTML=entries.length?entries.map(([uid,p])=>`<div class="player"><strong>${escapeHtml(p.nickname||"Hráč")}</strong><span>${escapeHtml(classes[p.classId]?.[0]||p.classId||"Bez povolání")}</span></div>`).join(""):'<div class="muted small">Zatím nikdo.</div>';});}
+function renderPhase(m={}){const phase=m.phase||localPhase;const ends=m.prepEndsAt||null;const left=phase==="preparation"&&ends?Math.max(0,Math.ceil((ends-Date.now())/1000)):phase==="ready"||phase==="live"?0:60;$("prepTimer").textContent=`00:${String(left).padStart(2,"0")}`;$("prepTimer").classList.toggle("running",phase==="preparation");$("raidStatus").textContent=({waiting:"Čeká se na hráče",preparation:"Výběr výbavy",ready:"Příprava dokončena",live:"Raid probíhá"})[phase]||"Raid není založen";$("phaseLabel").textContent=({waiting:"Raid založen – čeká se na spuštění přípravy",preparation:"VŠICHNI HRÁČI MAJÍ ČAS NA NÁKUP",ready:"Výběr výbavy je uzavřen",live:"BOSS JE AKTIVNÍ"})[phase]||"Čeká se na spuštění přípravy";$("timerHint").textContent=phase==="preparation"?"Nákup se automaticky uzavře po 60 sekundách.":phase==="ready"?"Učitel může spustit raid.":phase==="live"?"Bojový systém bude doplněn v další fázi.":"Odpočet začne až po pokynu učitele.";$("startPrep").disabled=phase!=="waiting";$("finishPrep").disabled=phase!=="preparation";$("startRaid").disabled=phase!=="ready";if(prepTicker)clearInterval(prepTicker);if(phase==="preparation")prepTicker=setInterval(()=>{const n=Math.max(0,Math.ceil((ends-Date.now())/1000));$("prepTimer").textContent=`00:${String(n).padStart(2,"0")}`;if(n<=0){clearInterval(prepTicker);prepTicker=null;autoFinishPrep();}},250);}
+async function setPhase(phase,extra={}){if(!currentRaidCode||!currentUser||currentUser.uid!==TEACHER_UID)throw new Error("Není aktivní učitelský raid.");await fb.update(fb.ref(db,`raids/${currentRaidCode}/meta`),{phase,updatedAt:Date.now(),...extra});}
+async function autoFinishPrep(){if(localPhase!=="preparation")return;try{await setPhase("ready",{prepEndsAt:null});status("teacherStatus","Čas vypršel. Nákup se uzavřel.",true);}catch(e){status("teacherStatus",friendlyError(e));}}
+$("createRaid").addEventListener("click",async()=>{try{await createRaid();}catch(e){status("teacherStatus",friendlyError(e));}});
+$("startPrep").addEventListener("click",async()=>{try{await setPhase("preparation",{prepEndsAt:Date.now()+PREPARATION_SECONDS*1000});status("teacherStatus","Přípravná fáze spuštěna. Všem běží společná minuta.",true);}catch(e){status("teacherStatus",friendlyError(e));}});
+$("finishPrep").addEventListener("click",async()=>{try{await setPhase("ready",{prepEndsAt:null});status("teacherStatus","Učitel ukončil nákup předčasně.",true);}catch(e){status("teacherStatus",friendlyError(e));}});
+$("startRaid").addEventListener("click",async()=>{try{await setPhase("live",{prepEndsAt:null,startedAt:Date.now()});status("teacherStatus","Raid byl spuštěn. Bojový systém bude následovat.",true);}catch(e){status("teacherStatus",friendlyError(e));}});
+$("teacherLogout").addEventListener("click",async()=>{try{await fb.signOut(auth);showTeacherLogin(true);}catch(e){status("teacherLoginStatus",friendlyError(e));}});
+$("joinBtn").addEventListener("click",async()=>{
+ const nickname=$("nickname").value.trim(),code=$("raidCode").value.trim().toUpperCase();if(nickname.length<2||!selected)return;if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){status("feedback","Zadej platný šestimístný kód raidu.");return;}
+ try{let user=auth.currentUser;if(!user||!user.isAnonymous){await fb.signOut(auth);const cred=await fb.signInAnonymously(auth);user=cred.user;}const metaSnap=await fb.get(fb.ref(db,`raids/${code}/meta`));if(!metaSnap.exists())throw new Error("Raid s tímto kódem neexistuje.");const meta=metaSnap.val();if(meta.phase!=="waiting")throw new Error("Raid už nepřijímá nové hráče.");const profile={nickname,classId:selected,joinedAt:Date.now()};await fb.set(fb.ref(db,`raids/${code}/players/${user.uid}`),profile);currentRaidCode=code;$("preview").innerHTML=`<div class="notice"><div class="icon">${classes[selected][1]}</div><div><strong>${escapeHtml(nickname)}</strong><span>${escapeHtml(classes[selected][0])} · ${classes[selected][2]}</span><div class="muted small">Kód raidu: ${escapeHtml(code)}</div></div></div>`;$("previewPanel").classList.remove("hidden");status("feedback","Připojení do raidu proběhlo úspěšně.",true);$("playerJoinStatus").textContent="Jsi připojen do raidu. Čekej na pokyn učitele.";$("previewPanel").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){status("feedback",friendlyError(e));}
+});
+$("backBtn").addEventListener("click",()=>$("previewPanel").classList.add("hidden"));
+// Anonymous identity is created only when a player joins; this avoids a needless guest session for teachers.
+</script>
+</body>
+</html>
