@@ -194,7 +194,7 @@ window.raidFirebase = { ref, get, set, update, onValue, off, signInAnonymously, 
 console.info("Firebase SDK je inicializované pro RPG Raid V3.");
 </script>
 
-<script>
+<script type="module">
 "use strict";
 const RAID_TANK_RULES = Object.freeze({strainPerBossHit:1,damageIncreasePerStrain:0.12,maxStrain:8,warningAtStrain:3,criticalAtStrain:5,tauntCooldownSeconds:12,strainResetOnTaunt:true});
 const TANK_BASE_STATS = Object.freeze({guardian:{name:"Ochránce",hp:172,armor:18},paladin:{name:"Paladin",hp:155,armor:14}});
@@ -246,3 +246,4 @@ $("backBtn").addEventListener("click",()=>$("previewPanel").classList.add("hidde
 </script>
 </body>
 </html>
+
