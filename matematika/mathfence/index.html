@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MathFence</title>
+<style>
+:root{--bg:#101827;--panel:#19263a;--panel2:#22334b;--line:#344761;--text:#eef5ff;--muted:#a9bad0;--gold:#ffd166;--green:#63d69a;--red:#ff7777;--blue:#79b8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#233957,#101827 55%);color:var(--text);font:16px/1.45 system-ui,Segoe UI,sans-serif}
+header{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff18;background:#0d1726cc;position:sticky;top:0;z-index:5}
+h1{font-size:clamp(21px,3vw,30px);margin:0;letter-spacing:.3px}header small{color:var(--muted)}
+main{max-width:1180px;margin:22px auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,.8fr);gap:18px}
+.panel{background:linear-gradient(145deg,#1d2c42,#172338);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 30px #0003}
+h2{font-size:20px;margin:0 0 12px}h3{margin:0 0 8px;font-size:16px}.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted);font-size:12px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.stat{background:#ffffff0b;border:1px solid var(--line);padding:8px 12px;border-radius:12px;min-width:100px}.stat b{display:block;font-size:19px;color:var(--gold)}
+#arena{position:relative;width:100%;height:440px;border-radius:14px;overflow:hidden;border:1px solid #58724f;background:linear-gradient(#8bc56d 0 28%,#78b85e 28% 100%)}
+#arena:before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff18 1px,transparent 1.5px);background-size:25px 25px;opacity:.5}
+.path{position:absolute;width:72%;height:76px;left:8%;top:43%;border:24px solid #b99a69;border-left-width:0;border-right-width:0;border-radius:0 40px 40px 0;filter:drop-shadow(0 3px 2px #405d37)}
+.path:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dashed #e8d1a5}
+.base{position:absolute;right:4%;top:38%;width:92px;height:110px;border-radius:12px;background:#546a91;border:4px solid #d5e5ff;display:grid;place-items:center;font-size:42px;box-shadow:0 8px 0 #34435d}
+.spawn{position:absolute;left:3%;top:40%;font-size:42px}.tower{position:absolute;width:56px;height:56px;border-radius:15px;background:#253c5c;border:3px solid #d6e5f5;display:grid;place-items:center;font-size:27px;box-shadow:0 5px 0 #172338;z-index:2}
+.enemy{position:absolute;top:44%;font-size:35px;z-index:3;transition:left .2s linear;filter:drop-shadow(0 3px 2px #243)}.enemyhp{position:absolute;top:-8px;left:0;width:38px;height:5px;background:#402b2b;border-radius:9px;overflow:hidden}.enemyhp i{display:block;height:100%;background:#ff6262}
+.bullet{position:absolute;width:12px;height:12px;border-radius:50%;background:#ffe27a;box-shadow:0 0 12px #fff;z-index:4}
+.overlay{position:absolute;inset:0;background:#101827c9;display:grid;place-items:center;text-align:center;padding:20px;z-index:4}.overlay strong{font-size:25px}.overlay p{max-width:440px;color:#d4e0ef}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:11px;padding:11px 15px;font-weight:750;background:var(--gold);color:#182234;cursor:pointer}button.secondary{background:#344963;color:var(--text);border:1px solid #536985}button:disabled{opacity:.45;cursor:not-allowed}
+.problem{font-size:18px;background:#101b2b;border:1px solid var(--line);padding:13px;border-radius:12px;margin:10px 0}
+.step{padding:12px 0;border-top:1px solid #ffffff18}.step label{display:block;font-weight:700;margin-bottom:6px}.step small{display:block;color:var(--muted);margin-bottom:7px}
+input,select{width:100%;padding:11px;border-radius:9px;background:#0f1b2b;border:1px solid #526782;color:var(--text);font:inherit}
+.feedback{margin-top:10px;padding:10px;border-radius:10px;background:#ffffff0b;color:var(--muted)}.good{color:var(--green)}.bad{color:var(--red)}
+.progress{height:9px;border-radius:99px;background:#ffffff18;overflow:hidden}.progress i{display:block;height:100%;background:var(--green);width:0}
+.log{max-height:150px;overflow:auto;font-size:13px;color:var(--muted)}.log div{padding:4px 0;border-bottom:1px solid #ffffff10}
+button.topic{display:block;width:100%;margin:7px 0;text-align:left;padding:13px 15px}
+@media(max-width:850px){main{grid-template-columns:1fr}#arena{height:360px}}
+</style>
+</head>
+<body>
+<div id="topicOverlay" style="position:fixed;inset:0;background:#08111ff2;z-index:1000;display:grid;place-items:center;padding:20px;overflow:auto">
+ <div class="panel" style="width:min(760px,100%);max-height:95vh;overflow:auto">
+  <h1>🏰 MathFence</h1><h2>Co chceš procvičovat?</h2><p class="muted">Vyber ročník nebo tematický celek. Každá hra obsahuje deset matematických výzev.</p>
+  <div class="feedback" style="border:1px solid #d6a64b;background:#3b301b;color:#ffe7ae"><strong>⚠️ Pravidla férové hry</strong><br>Během hry zůstaň v okně MathFence. Přepnutí na jinou kartu nebo aplikaci bude zaznamenáno: přijdeš o 20 zlatých a jednu náhodně vybranou postavenou věž. Pokud žádnou věž nemáš, ztratíš místo ní dalších 20 zlatých. Po návratu se hra pozastaví a vysvětlí ti, co jsi ztratil. Zhasnutí samotného monitoru bez opuštění okna se netrestá.</div>
+  <div class="step"><label>1. 6. třída</label><button class="topic" data-topic="g6">Krychle a kvádr – objem a povrch</button></div>
+  <div class="step"><label>2. 7. třída</label><button class="topic" data-topic="g7a">a) Obsahy a obvody rovnoběžníků a lichoběžníků</button><button class="topic" data-topic="g7b">b) Objemy a povrchy hranolů</button></div>
+  <div class="step"><label>3. 8. třída</label><button class="topic" data-topic="g8">Pythagorova věta, kruh a kružnice, válec</button></div>
+  <div class="step"><label>4. 9. třída</label><button class="topic" data-topic="g9">Podobnost, Pythagorova věta, jehlan a kužel</button></div>
+  <div class="step"><label>5. Před přijímacími zkouškami</label><button class="topic" data-topic="admissions">Vše dohromady – smíšené opakování geometrie</button></div>
+  <p class="muted" style="font-size:12px">Výběr pro 8. a 9. třídu odpovídá běžnému rozvržení učiva a geometrickým výstupům RVP na konci 9. ročníku. Konkrétní pořadí témat se může lišit podle ŠVP školy.</p>
+ </div>
+</div>
+<header><div><h1>🏰 MathFence</h1><small>Nejdřív matematika. Potom obrana!</small></div><span class="tag" id="phase">PŘÍPRAVA</span></header>
+<main>
+<section class="panel">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2>⚔️ Bojiště</h2><span class="tag" id="waveLabel">Vlna 1 / 10</span></div>
+  <div class="stats">
+    <div class="stat">Základna<b id="baseHp">100 ❤️</b></div><div class="stat">Zlato<b id="gold">100 🪙</b></div><div class="stat">Věžičky<b id="towerCount">0</b></div>
+  </div>
+  <div id="arena"><div class="path"></div><div class="spawn">🌀</div><div class="base">🏰</div>
+    <div class="overlay" id="battleOverlay"><div><strong>Čeká tě první vlna!</strong><p>Vyřeš příklad ve vedlejším panelu. Za každý správný krok získáš bod. Výsledek určí sílu nepřátelské vlny.</p></div></div>
+  </div>
+  <div class="controls">
+    <button id="buyArcher">🏹 Lučištnická věž – 50 🪙</button>
+    <button class="secondary" id="buyMage">🔮 Magická věž – 80 🪙</button>
+    <button class="secondary" id="buyCannon">💣 Dělo – 100 🪙</button>
+    <button class="secondary" id="buyFrost">❄️ Ledová věž – 90 🪙</button>
+    <button class="secondary" id="sellMode">♻️ Bourat věž (50 % zpět)</button>
+    <button class="secondary" id="startWave" disabled>Spustit vlnu ▶</button>
+  </div>
+  <p class="feedback" id="unlockStatus">💡 Vylepšené věže se odemykají po 4. vlně za perfektní matematickou přípravu 4/4.</p>
+  <p class="muted" style="font-size:13px">Věže stav na obou stranách cesty. Kliknutím na vlastní věž ji můžeš v režimu bourání odstranit a získat polovinu její ceny zpět.</p>
+  <div class="feedback" id="battleStatus">Postav obranu a dokonči matematickou přípravu.</div>
+</section>
+<aside class="panel">
+  <h2>📐 Matematická příprava</h2>
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="tag" id="taskType">OBJEM KVÁDRU</span><b id="score">0 / 4 bodů</b></div>
+  <div class="problem" id="question">Vypočítej objem kvádru s rozměry 5 cm, 4 cm a 8 cm.</div>
+  <div class="progress"><i id="scoreBar"></i></div>
+  <div class="step"><label>1. Vzorec <span class="muted">· 1 bod</span></label><small>Vyber správný vzorec.</small><select id="formula"><option value="">-- Vyber vzorec --</option></select></div>
+  <div class="step"><label>2. Dosazení <span class="muted">· 1 bod</span></label><small>Zapiš dosazení, například V = 5 · 4 · 8.</small><input id="substitution" placeholder="Dosazení včetně označení"></div>
+  <div class="step"><label>3. Výpočet <span class="muted">· 1 bod</span></label><small>Napiš výsledek včetně správné jednotky (např. 160 cm³ nebo 160 cm3).</small><input id="calculation" placeholder="Např. 160 cm³ / 160 cm^3" inputmode="text"></div>
+  <div class="step"><label>4. Slovní odpověď <span class="muted">· 1 bod</span></label><small>Napiš celou větu včetně správné jednotky (např. Objem kvádru je 160 cm³).</small><input id="sentence" placeholder="Objem kvádru je ..."></div>
+  <div class="controls"><button id="check">Vyhodnotit přípravu</button></div>
+  <div class="feedback" id="feedback">Vyplň všechny čtyři kroky. Po vyhodnocení se automaticky přesuneš k obraně.</div>
+  <div style="margin-top:16px"><h3>📜 Průběh hry</h3><div class="log" id="log">Hra zahájena. Hodně štěstí!</div></div>
+</aside>
+</main>
+<script>
+const makeTask=(type,q,f,opts,sub,calc,unit,answer,word)=>({type,q,f,opts,sub,calc,unit,answer,word});
+const taskSets={
+ g6:[
+ makeTask("OBJEM KVÁDRU","Vypočítej objem kvádru s rozměry 5 cm, 4 cm a 8 cm.","V = a · b · c",["V = a · b · c","S = 2 · (a · b + a · c + b · c)","V = 6 · a²"],"V = 5 · 4 · 8","160","cm³","Objem kvádru je 160 cm³.","objem kvádru je 160 cm³"),
+ makeTask("POVRCH KRYCHLE","Vypočítej povrch krychle s hranou 6 cm.","S = 6 · a²",["V = a³","S = 6 · a²","S = 4 · a²"],"S = 6 · 6²","216","cm²","Povrch krychle je 216 cm².","povrch krychle je 216 cm²"),
+ makeTask("OBJEM KRYCHLE","Kostka má hranu 7 cm. Vypočítej její objem.","V = a³",["S = 6 · a²","V = a³","V = 3 · a"],"V = 7³","343","cm³","Objem krychle je 343 cm³.","objem krychle je 343 cm³"),
+ makeTask("POVRCH KVÁDRU","Vypočítej povrch kvádru o rozměrech 3 cm, 4 cm a 5 cm.","S = 2 · (a · b + a · c + b · c)",["S = 2 · (a · b + a · c + b · c)","V = a · b · c","S = 6 · a²"],"S = 2 · (3 · 4 + 3 · 5 + 4 · 5)","94","cm²","Povrch kvádru je 94 cm².","povrch kvádru je 94 cm²")],
+ g7a:[
+ makeTask("OBSAH ROVNOBĚŽNÍKU","Rovnoběžník má základnu 8 cm a výšku 5 cm. Vypočítej obsah.","S = a · vₐ",["S = a · vₐ","S = (a + c) · v / 2","O = 2 · (a + b)"],"S = 8 · 5","40","cm²","Obsah rovnoběžníku je 40 cm².","obsah rovnoběžníku je 40 cm²"),
+ makeTask("OBVOD ROVNOBĚŽNÍKU","Rovnoběžník má strany 9 cm a 4 cm. Vypočítej obvod.","O = 2 · (a + b)",["S = a · vₐ","O = 2 · (a + b)","O = a · b"],"O = 2 · (9 + 4)","26","cm","Obvod rovnoběžníku je 26 cm.","obvod rovnoběžníku je 26 cm"),
+ makeTask("OBSAH LICHOBĚŽNÍKU","Lichoběžník má základny 10 cm a 6 cm a výšku 4 cm. Vypočítej obsah.","S = (a + c) · v / 2",["S = a · v","S = (a + c) · v / 2","O = 2 · (a + b)"],"S = (10 + 6) · 4 / 2","32","cm²","Obsah lichoběžníku je 32 cm².","obsah lichoběžníku je 32 cm²"),
+ makeTask("OBVOD LICHOBĚŽNÍKU","Lichoběžník má strany 8 cm, 5 cm, 4 cm a 5 cm. Vypočítej obvod.","O = a + b + c + d",["S = (a + c) · v / 2","O = a + b + c + d","O = 2 · (a + b)"],"O = 8 + 5 + 4 + 5","22","cm","Obvod lichoběžníku je 22 cm.","obvod lichoběžníku je 22 cm")],
+ g7b:[
+ makeTask("OBJEM HRANOLU","Hranol má obsah podstavy 24 cm² a výšku 5 cm. Vypočítej objem.","V = Sₚ · v",["V = Sₚ · v","S = 2 · Sₚ + oₚ · v","V = a³"],"V = 24 · 5","120","cm³","Objem hranolu je 120 cm³.","objem hranolu je 120 cm³"),
+ makeTask("POVRCH HRANOLU","Hranol má obsah podstavy 18 cm², obvod podstavy 16 cm a výšku 5 cm. Vypočítej povrch.","S = 2 · Sₚ + oₚ · v",["V = Sₚ · v","S = 2 · Sₚ + oₚ · v","S = 6 · a²"],"S = 2 · 18 + 16 · 5","116","cm²","Povrch hranolu je 116 cm².","povrch hranolu je 116 cm²"),
+ makeTask("OBJEM HRANOLU","Trojboký hranol má obsah podstavy 12 cm² a výšku 9 cm. Urči objem.","V = Sₚ · v",["V = Sₚ · v","S = 2 · Sₚ + oₚ · v","V = Sₚ + v"],"V = 12 · 9","108","cm³","Objem hranolu je 108 cm³.","objem hranolu je 108 cm³"),
+ makeTask("POVRCH HRANOLU","Hranol má podstavu o obsahu 20 cm², obvodu 18 cm a výšku 4 cm. Urči povrch.","S = 2 · Sₚ + oₚ · v",["S = 2 · Sₚ + oₚ · v","V = Sₚ · v","S = Sₚ · v"],"S = 2 · 20 + 18 · 4","112","cm²","Povrch hranolu je 112 cm².","povrch hranolu je 112 cm²")],
+ g8:[
+ makeTask("PYTHAGOROVA VĚTA","Pravoúhlý trojúhelník má odvěsny 6 cm a 8 cm. Vypočítej přeponu.","c² = a² + b²",["c² = a² + b²","S = a · vₐ","O = 2 · (a + b)"],"c² = 6² + 8²","10","cm","Přepona trojúhelníku měří 10 cm.","přepona trojúhelníku měří 10 cm"),
+ makeTask("OBVOD KRUHU","Kruh má poloměr 7 cm. Použij π = 22/7 a vypočítej obvod.","o = 2 · π · r",["S = π · r²","o = 2 · π · r","V = π · r² · v"],"o = 2 · 22/7 · 7","44","cm","Obvod kruhu je 44 cm.","obvod kruhu je 44 cm"),
+ makeTask("OBSAH KRUHU","Kruh má poloměr 5 cm. Použij π = 3,14 a vypočítej obsah.","S = π · r²",["S = π · r²","o = 2 · π · r","S = a · vₐ"],"S = 3,14 · 5²","78.5","cm²","Obsah kruhu je 78,5 cm².","obsah kruhu je 78,5 cm²"),
+ makeTask("OBJEM VÁLCE","Válec má poloměr 3 cm a výšku 5 cm. Použij π = 3,14.","V = π · r² · v",["V = π · r² · v","S = 2 · π · r · v","V = a · b · c"],"V = 3,14 · 3² · 5","141.3","cm³","Objem válce je 141,3 cm³.","objem válce je 141,3 cm³")],
+ g9:[
+ makeTask("PODOBNOST TROJÚHELNÍKŮ","Trojúhelníky jsou podobné v poměru 2 : 3. Menší strana měří 8 cm. Urči odpovídající stranu většího trojúhelníku.","x = 8 · 3 / 2",["x = 8 · 3 / 2","x = 8 · 2 / 3","x = 8 + 3"],"x = 8 · 3 / 2","12","cm","Odpovídající strana většího trojúhelníku měří 12 cm.","odpovídající strana většího trojúhelníku měří 12 cm"),
+ makeTask("PYTHAGOROVA VĚTA","Žebřík dlouhý 13 m je opřený o zeď. Jeho dolní konec je 5 m od zdi. Jak vysoko dosahuje?", "b² = c² − a²",["b² = c² − a²","c² = a² + b²","S = a · vₐ"],"b² = 13² − 5²","12","m","Žebřík dosahuje do výšky 12 m.","žebřík dosahuje do výšky 12 m"),
+ makeTask("OBJEM JEHLANU","Jehlan má obsah podstavy 36 cm² a výšku 9 cm. Vypočítej objem.","V = Sₚ · v / 3",["V = Sₚ · v / 3","V = Sₚ · v","S = 2 · Sₚ + oₚ · v"],"V = 36 · 9 / 3","108","cm³","Objem jehlanu je 108 cm³.","objem jehlanu je 108 cm³"),
+ makeTask("OBJEM KUŽELE","Kužel má poloměr 3 cm a výšku 4 cm. Použij π = 3 a vypočítej objem.","V = π · r² · v / 3",["V = π · r² · v / 3","V = π · r² · v","S = π · r²"],"V = 3 · 3² · 4 / 3","36","cm³","Objem kužele je 36 cm³.","objem kužele je 36 cm³")],
+ admissions:[]
+};
+taskSets.admissions=[...taskSets.g6,...taskSets.g7a,...taskSets.g7b,...taskSets.g8,...taskSets.g9];
+let tasks=taskSets.g6;
+
+let wave=0,taskIndex=0,score=0,checked=false,phase="prep",hp=100,gold=100,towers=[],enemies=[],timer=null,raf=null,enemyCount=0,selectedTower=null;
+let focusPenaltyActive=false,focusPenaltyCount=0;
+const $=id=>document.getElementById(id);
+function log(s){$("log").innerHTML=`<div>${s}</div>`+$("log").innerHTML}
+function norm(s){
+ return String(s||"").toLowerCase().replace(/,/g,".").replace(/[×x]/g,"*").replace(/[·•]/g,"*").replace(/\s/g,"").replace(/³/g,"^3").replace(/²/g,"^2").replace(/\*\*/g,"^");
+}
+function equivalentSubstitution(value, task){
+ let got=norm(value), expected=norm(task.sub);
+ if(got===expected)return true;
+ // Povolené rozepsání mocniny: 7^3 = 7*7*7, 6^2 = 6*6.
+ let expanded=expected.replace(/(\d+)\^3/g,"$1*$1*$1").replace(/(\d+)\^2/g,"$1*$1");
+ if(got===expanded)return true;
+ // U krychle lze použít a*a*a místo a^3.
+ if(task.f==="V = a³" && /^v=7\*7\*7$/.test(got))return true;
+ if(task.f==="V = a³" && /^v=4\*4\*4$/.test(got))return true;
+ return false;
+}
+function hasCorrectUnit(value, unit){
+ const m=String(value||"").trim().match(/^([0-9]+(?:[.,][0-9]+)?)\s*(cm|dm|m)\s*(³|²|\^3|\^2|3|2)?$/i);
+ if(!m)return false;
+ const written=m[2].toLowerCase()+(m[3]||"").replace("^","").replace("3","³").replace("2","²");
+ return written===unit && Math.abs(Number(m[1].replace(",","."))-Number(taskForUnitCheck.calc))<1e-9;
+}
+let taskForUnitCheck={calc:"0"};
+function hasCorrectSentence(value, task){
+ const text=String(value||"").toLowerCase().replace(/,/g,".").trim();
+ const m=text.match(/([0-9]+(?:\.[0-9]+)?)\s*(cm|dm|m)\s*(³|²|\^3|\^2|3|2)?/i);
+ if(!m || !/[.!?]$/.test(text))return false;
+ const unit=m[2].toLowerCase()+(m[3]||"").replace("^","").replace("3","³").replace("2","²");
+ return Number(m[1])===Number(task.calc) && unit===task.unit;
+}
+function renderTask(){let t=tasks[taskIndex % tasks.length];$("taskType").textContent=t.type;$("question").textContent=t.q;$("formula").innerHTML='<option value="">-- Vyber vzorec --</option>'+t.opts.map(x=>`<option>${x}</option>`).join("");["substitution","calculation","sentence"].forEach(x=>$(x).value="");$("feedback").textContent="Vyplň všechny čtyři kroky. Po vyhodnocení se automaticky přesuneš k obraně.";$("score").textContent="0 / 4 bodů";$("scoreBar").style.width="0%";$("check").disabled=false;checked=false}
+function checkTask(){
+ if(checked)return;
+ let t=tasks[taskIndex % tasks.length],results=[];
+ results.push($("formula").value===t.f);
+ results.push(equivalentSubstitution($("substitution").value,t));
+ const calc=$("calculation").value.trim();
+ const m=calc.match(/^([0-9]+(?:[.,][0-9]+)?)\s*(cm|dm|m)\s*(³|²|\^3|\^2|3|2)?$/i);
+ let calcUnitOk=false;
+ if(m){
+   const u=m[2].toLowerCase()+(m[3]||"").replace("^","").replace("3","³").replace("2","²");
+   calcUnitOk=u===t.unit && Number(m[1].replace(",","."))===Number(t.calc);
+ }
+ results.push(calcUnitOk);
+ let sent=$("sentence").value;
+ const phrase=t.word.replace(/\s*[0-9]+\s*(?:cm|dm|m)(?:³|²)/i,"").trim();
+ results.push(norm(sent).includes(norm(phrase)) && hasCorrectSentence(sent,t));
+ score=results.filter(Boolean).length;checked=true;
+ $("score").textContent=score+" / 4 bodů";$("scoreBar").style.width=(score*25)+"%";
+ let names=["Vzorec","Dosazení","Výpočet a jednotka","Slovní odpověď"];
+ $("feedback").innerHTML=results.map((v,i)=>`<div class="${v?"good":"bad"}">${v?"✓":"✗"} ${names[i]} – ${v?"správně":"nesprávně"}</div>`).join("")+`<b>Celkem: ${score} ze 4 bodů.</b>`;
+ $("check").disabled=true;log(`Vlna ${wave+1}: matematická příprava ${score}/4 bodů.`);nextStep();
+}
+let advancedUnlocked=false;
+function updateTowerAccess(){
+ const canUseAdvanced=advancedUnlocked && phase!=="battle" && phase!=="prep";
+ ["buyCannon","buyFrost"].forEach(id=>$(id).disabled=!canUseAdvanced);
+ $("unlockStatus").textContent=advancedUnlocked
+  ?"🔓 Vylepšené věže odemčeny! Dělo a ledová věž můžeš stavět."
+  :"🔒 Dělo a ledová věž se odemknou po 4. vlně, pokud před některou další vlnou získáš 4/4 body.";
+}
+function nextStep(){
+ if(wave>=4 && score===4){advancedUnlocked=true;log("Vylepšené věže odemčeny díky výsledku 4/4.");}
+ let difficulty=score;let names=["VELMI TĚŽKÁ","TĚŽKÁ","NORMÁLNÍ","NORMÁLNÍ","LEHKÁ"];let diff=score===4?"Lehká":score===3?"Normální":score===2?"Těžká":"Velmi těžká";$("battleStatus").textContent=`Příprava dokončena: ${score}/4 bodů. Čeká tě ${diff.toLowerCase()} vlna.`+(wave>=4&&!advancedUnlocked?" Vylepšené věže zůstávají zamčené; o 4/4 se můžeš pokusit znovu před další vlnou.":"");$("phase").textContent="OBRANA";$("battleOverlay").style.display="none";$("startWave").disabled=false;$("check").disabled=true;phase="ready";$("buyArcher").disabled=false;$("buyMage").disabled=false;$("buyCannon").disabled=!advancedUnlocked;$("buyFrost").disabled=!advancedUnlocked;$("sellMode").disabled=false;updateTowerAccess()}
+const towerTypes={
+ archer:{cost:50,icon:"🏹",damage:1,rate:.65,range:230},
+ mage:{cost:80,icon:"🔮",damage:2,rate:1.1,range:250},
+ cannon:{cost:100,icon:"💣",damage:4,rate:1.8,range:280},
+ frost:{cost:90,icon:"❄️",damage:1,rate:.8,range:300}
+};
+let sellMode=false;
+function placeTower(kind){
+ if(phase==="battle"||phase==="prep")return;
+ if(gold<towerTypes[kind].cost){$("battleStatus").textContent="Nemáš dost zlata.";return}
+ sellMode=false;$("sellMode").textContent="♻️ Bourat věž (50 % zpět)";
+ selectedTower=kind;
+ $("battleStatus").textContent="Klikni na volné místo nad nebo pod cestou. Věž můžeš postavit na obou stranách.";
+}
+function refreshTowerStats(){
+ $("gold").textContent=gold+" 🪙";$("towerCount").textContent=towers.length;
+}
+function showFocusPenalty(reason){
+ if(focusPenaltyActive || $("topicOverlay").style.display!=="none" || phase==="won" || phase==="lost") return;
+ focusPenaltyActive=true;focusPenaltyCount++;
+ const goldLost=Math.min(gold,20);gold-=goldLost;
+ let destroyedName="";
+ if(towers.length){
+  const idx=Math.floor(Math.random()*towers.length),t=towers[idx];
+  destroyedName=({archer:"Lučištnická věž",mage:"Magická věž",cannon:"Dělo",frost:"Ledová věž"})[t.kind] || "Obranná věž";
+  t.el.remove();towers.splice(idx,1);towers.forEach((v,i)=>v.el.dataset.index=i);
+ }else{
+  const extra=Math.min(gold,20);gold-=extra;
+  destroyedName="Žádnou věž jsi neměl/a postavenou, proto se odečetlo dalších "+extra+" zlatých.";
+ }
+ refreshTowerStats();
+ const veil=document.createElement("div");veil.id="focusPenaltyOverlay";
+ veil.style.cssText="position:fixed;inset:0;z-index:3000;background:#080f1cf2;display:grid;place-items:center;padding:20px";
+ const detail=towers.length>=0 && destroyedName && !destroyedName.startsWith("Žádnou") ? `Zničená budova: <strong>${destroyedName}</strong>.` : destroyedName;
+ veil.innerHTML=`<div class="panel" style="width:min(560px,100%);text-align:center"><h1>⚠️ Opustil/a jsi hru</h1><p>Hra byla pozastavena, protože jsi opustil/a okno MathFence.</p><div class="feedback" style="text-align:left"><strong>Tvůj postih:</strong><ul><li>Odečteno <strong>${goldLost} zlatých</strong>.</li><li>${detail}</li></ul></div><p class="muted">Tato pravidla platí pro všechny stejně. Při matematické obraně potřebuje pevnost tvou pozornost. Příště zůstaň ve hře.</p><button id="resumeAfterPenalty">Rozumím, pokračovat</button></div>`;
+ document.body.appendChild(veil);
+ $("resumeAfterPenalty").onclick=()=>{veil.remove();focusPenaltyActive=false;$ ("battleStatus").textContent="Pokračuješ ve hře. Další opuštění okna bude mít stejný postih.";};
+ log(`Postih za opuštění hry: −${goldLost} zlata; ${detail}`);
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="hidden") showFocusPenalty("hidden");
+});
+window.addEventListener("blur",()=>{
+ setTimeout(()=>{if(document.visibilityState==="visible")showFocusPenalty("blur");},120);
+});
+$("arena").addEventListener("click",e=>{
+ const target=e.target.closest(".tower");
+ if(sellMode && target){
+   const idx=Number(target.dataset.index), t=towers[idx];
+   if(t){gold+=Math.floor(towerTypes[t.kind].cost/2);t.el.remove();towers.splice(idx,1);towers.forEach((v,i)=>v.el.dataset.index=i);refreshTowerStats();$("battleStatus").textContent="Věž zbourána. Vrácena polovina ceny."; }
+   return;
+ }
+ if(!selectedTower)return;
+ const r=$("arena").getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ // Cesta je uprostřed; stavět lze v horní i dolní části bojiště.
+ if(y>r.height*.34 && y<r.height*.64){$("battleStatus").textContent="Na cestě stavět nelze. Vyber místo nad nebo pod cestou.";return}
+ if(x<55 || x>r.width-110){$("battleStatus").textContent="Tady je příliš blízko vstup nebo základna.";return}
+ if(towers.some(t=>Math.hypot(t.x-x,t.y-y)<58)){ $("battleStatus").textContent="Věže jsou příliš blízko sebe.";return}
+ const kind=selectedTower,def=towerTypes[kind];
+ if(gold<def.cost)return;
+ gold-=def.cost;
+ const el=document.createElement("div");el.className="tower";el.textContent=def.icon;
+ el.style.left=(x-28)+"px";el.style.top=(y-28)+"px";$("arena").appendChild(el);
+ const obj={x,y,kind,cd:0,el};towers.push(obj);el.dataset.index=towers.length-1;
+ selectedTower=null;refreshTowerStats();$("battleStatus").textContent="Věž postavena.";
+});
+$("buyArcher").onclick=()=>placeTower("archer");
+$("buyMage").onclick=()=>placeTower("mage");
+$("buyCannon").onclick=()=>placeTower("cannon");
+$("buyFrost").onclick=()=>placeTower("frost");
+$("sellMode").onclick=()=>{if(phase==="battle"||phase==="prep")return;sellMode=!sellMode;selectedTower=null;$("sellMode").textContent=sellMode?"Zrušit bourání":"♻️ Bourat věž (50 % zpět)";$("battleStatus").textContent=sellMode?"Klikni na věž, kterou chceš zbourat.":"Režim bourání vypnut.";};
+function startBattle(){if(phase!=="ready")return;phase="battle";$("phase").textContent="VLNA "+(wave+1);$("startWave").disabled=true;$("buyArcher").disabled=true;$("buyMage").disabled=true;$("buyCannon").disabled=true;$("buyFrost").disabled=true;$("sellMode").disabled=true;let count=score===4?4:score===3?6:score===2?8:10;let maxhp=score===4?2:score===3?3:score===2?4:5;enemyCount=count;enemies=[];for(let i=0;i<count;i++){let el=document.createElement("div");el.className="enemy";el.innerHTML=`👾<span class="enemyhp"><i style="width:100%"></i></span>`;$("arena").appendChild(el);enemies.push({x:-10-i*48,hp:maxhp,maxhp,el,alive:true})}let last=performance.now();function frame(now){let dt=Math.min((now-last)/1000,.05);last=now;if(focusPenaltyActive){raf=requestAnimationFrame(frame);return}enemies.forEach(e=>{if(!e.alive)return;e.x+=dt*(e.slow>0?12:(score===4?20:score===3?26:score===2?32:38));if(e.slow>0)e.slow-=dt;e.el.style.left=e.x+"px";e.el.querySelector("i").style.width=(e.hp/e.maxhp*100)+"%";if(e.x> $("arena").clientWidth*.83){e.alive=false;e.el.remove();hp-=score===4?5:score===3?8:score===2?12:15;$("baseHp").textContent=hp+" ❤️";}});towers.forEach(t=>{const def=towerTypes[t.kind];t.cd-=dt;if(t.cd<=0){let target=enemies.find(e=>e.alive&&Math.hypot(e.x-t.x, $("arena").clientHeight*.47-t.y)<def.range);if(target){target.hp-=def.damage;if(t.kind==="frost")target.slow=1.5;t.cd=def.rate;if(target.hp<=0){target.alive=false;target.el.remove();gold+=8;$("gold").textContent=gold+" 🪙"}}}});if(hp<=0||enemies.every(e=>!e.alive)){cancelAnimationFrame(raf);endBattle();return}raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame)}
+function endBattle(){let lost=hp<=0;phase="prep";$("phase").textContent=lost?"KONEC HRY":"PŘÍPRAVA";$("battleOverlay").style.display="grid";$("battleOverlay").innerHTML=`<div><strong>${lost?"Základna padla!":"Vlna odražena!"}</strong><p>${lost?"Zkus to znovu a vylepši obranu.":"Dobrá práce! Připrav se na další matematickou výzvu."}</p><button id="continue">${lost?"Hrát znovu":"Pokračovat"}</button></div>`;if(lost){$("continue").onclick=()=>location.reload();return}wave++;if(wave>=10){phase="won";$("battleOverlay").innerHTML='<div><strong>🏆 Vítězství!</strong><p>Porazil jsi všech deset vln a ubránil matematickou pevnost.</p><button onclick="location.reload()">Hrát znovu</button></div>';return}$("waveLabel").textContent=`Vlna ${wave+1} / 10`;$("continue").onclick=()=>{taskIndex=wave;renderTask();$("battleOverlay").style.display="none";$("phase").textContent="PŘÍPRAVA";$("battleStatus").textContent="Vyřeš nový příklad. Jeho výsledek určí obtížnost další vlny.";phase="prep";$("buyArcher").disabled=false;$("buyMage").disabled=false;$("check").disabled=false}}
+$("check").onclick=checkTask;$("startWave").onclick=startBattle;
+$("buyArcher").disabled=true;$("buyMage").disabled=true;$("buyCannon").disabled=true;$("buyFrost").disabled=true;$("sellMode").disabled=true;updateTowerAccess();
+document.querySelectorAll(".topic").forEach(btn=>btn.addEventListener("click",()=>{tasks=[...taskSets[btn.dataset.topic]];for(let i=tasks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tasks[i],tasks[j]]=[tasks[j],tasks[i]];}taskIndex=0;$("topicOverlay").style.display="none";renderTask();$("battleStatus").textContent="Vyřeš první příklad. Výsledek určí obtížnost první vlny.";}));
+</script>
+</body></html>
