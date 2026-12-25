@@ -49,6 +49,67 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
 .test-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;background:#8b6428;color:#fff0c8;font-size:.7rem;font-weight:800}
 
 @media(max-width:650px){.hero{padding:22px 18px}.notice-grid,.formrow{grid-template-columns:1fr}.panel{padding:16px}.class-card{min-height:130px}}
+
+.character-sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.character-box{background:#152337;border:1px solid #405873;border-radius:12px;padding:13px}
+.character-box h3{margin:0 0 9px;color:var(--gold);font-size:1rem}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.stat-tile{background:#263b55;border-radius:8px;padding:8px}
+.stat-tile span{display:block;color:var(--muted);font-size:.78rem}
+.stat-tile strong{font-size:1.05rem}
+.equipment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.equipment-slot{background:#263b55;border:1px solid #405873;border-radius:8px;padding:8px;min-height:62px}
+.equipment-slot strong{display:block;color:var(--gold);font-size:.9rem}
+.skill-list{display:grid;gap:7px}
+.skill-entry{background:#263b55;border-radius:8px;padding:8px}
+.skill-entry strong{display:block;color:#f2d89e}
+.skill-entry small{color:var(--muted)}
+.rarity-common{color:#d7e0eb}.rarity-uncommon{color:#70e0a4}.rarity-rare{color:#79baff}.rarity-epic{color:#d7a1ff}.rarity-legendary{color:#ffd36b}
+@media(max-width:650px){.equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.shop-panel{margin-top:18px;padding:16px;border:1px solid #8b7447;border-radius:13px;background:#17263a}
+.shop-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:9px;margin-top:12px}
+.shop-item{background:#263b55;border:1px solid #405873;border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:6px}
+.shop-item strong{font-size:.98rem}.shop-item .item-desc{font-size:.82rem;color:var(--muted);min-height:42px}
+.shop-item button{margin-top:auto;width:100%}.shop-slot-title{grid-column:1/-1;color:var(--gold);font-weight:800;margin:8px 0 0;border-bottom:1px solid #405873;padding-bottom:5px}
+.shop-locked{padding:14px;border:1px solid #58708b;border-radius:10px;background:#152337;color:var(--muted)}
+.gold-value{color:#ffd36b;font-weight:900;font-variant-numeric:tabular-nums}
+
+
+
+/* Skupinové miniatury ve stylu VuhDo */
+.battle-panel{border-color:#6b7892;background:linear-gradient(145deg,#1c2b40,#111d2d)}
+.battle-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.battle-live{color:var(--green);font-weight:900;letter-spacing:.08em;font-size:.78rem}
+.boss-frame{margin:12px 0 18px;padding:13px;border:1px solid #6c5260;border-radius:12px;background:#281f2b}
+.boss-title{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800}
+.boss-bar,.unit-health,.unit-mana{height:9px;overflow:hidden;border-radius:99px;background:#101827}
+.boss-bar{margin-top:8px;height:13px}.boss-fill,.unit-health-fill,.unit-mana-fill{height:100%;width:0%;transition:width .25s ease}
+.boss-fill{background:linear-gradient(90deg,#9d3445,#e75b65)}
+.raid-hud-section{margin-top:18px}.raid-hud-section h3{margin:0 0 9px;color:var(--gold);font-size:.98rem}
+.raid-hud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
+.raid-unit{min-width:0;padding:9px;border:1px solid #50647e;border-radius:11px;background:linear-gradient(145deg,#2b405b,#1d2d43);position:relative}
+.raid-unit.critical{border-color:#e35b65;background:linear-gradient(145deg,#512c3a,#302234);box-shadow:0 0 0 1px #e35b6544}
+.raid-unit.warning{border-color:#d69b45;background:linear-gradient(145deg,#4a3b2b,#2d2b2b)}
+.raid-unit.dead{opacity:.58;filter:grayscale(.7)}
+.unit-head{display:flex;align-items:center;gap:8px;min-width:0}
+.unit-avatar{width:37px;height:37px;flex:0 0 37px;border-radius:50%;display:grid;place-items:center;background:#17263a;border:2px solid #7188a4;font-size:1.28rem}
+.raid-unit.critical .unit-avatar{border-color:#ff737d}.raid-unit.warning .unit-avatar{border-color:#e3b15d}
+.unit-name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
+.unit-class{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit-hp-line{display:flex;justify-content:space-between;gap:5px;margin:8px 0 4px;font-size:.76rem;font-weight:800;font-variant-numeric:tabular-nums}
+.unit-health-fill{background:linear-gradient(90deg,#25865d,#67d69d)}
+.raid-unit.warning .unit-health-fill{background:linear-gradient(90deg,#a56a25,#e8b44e)}
+.raid-unit.critical .unit-health-fill{background:linear-gradient(90deg,#a52d3e,#ff6975)}
+.unit-mana{height:5px;margin-top:5px}.unit-mana-fill{background:linear-gradient(90deg,#286db2,#76baff)}
+.unit-statuses{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px;min-height:20px}
+.unit-status{padding:2px 5px;border-radius:5px;background:#17263a;border:1px solid #536a84;color:#dce7f3;font-size:.65rem;font-weight:800}
+.unit-status.shield{color:#a8d7ff;border-color:#4b88b7}.unit-status.hot{color:#a6f1c8;border-color:#448c69}.unit-status.danger{color:#ffabb0;border-color:#a34b57}
+.unit-resource{display:flex;justify-content:space-between;gap:5px;color:var(--muted);font-size:.68rem;margin-top:3px}
+.hud-empty{padding:15px;border:1px dashed #536a84;border-radius:10px;color:var(--muted);font-size:.9rem}
+@media(max-width:520px){.raid-hud-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.raid-unit{padding:8px}.unit-avatar{width:32px;height:32px;flex-basis:32px}}
+
 </style>
 </head>
 <body>
@@ -109,7 +170,7 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
       </div>
       <div id="teacherStatus" class="status">Nejprve založ nový raid.</div>
     </div>
-    <div class="teacher-note" style="margin-top:14px">Raidy a jejich fáze se ukládají do Firebase. Přehled připojených hráčů se průběžně synchronizuje. Samotný bojový systém zatím není implementován.</div>
+    <div class="teacher-note" style="margin-top:14px">Raidy a jejich fáze se ukládají do Firebase. Přehled připojených hráčů se průběžně synchronizuje. Postavy ukládají statistiky, schopnosti a pět slotů výbavy. Obchod je otevřený pouze během společné 60sekundové přípravy; bojové jádro navazuje v další fázi.</div>
     <h2 style="margin-top:20px">Připojení hráči</h2><div id="teacherRoster" class="roster"><div class="muted small">Zatím nikdo.</div></div>
     <div class="test-tools">
       <h2>🧪 Testovací režim učitele</h2>
@@ -157,10 +218,10 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
     <div class="classes" id="classList">
       <button class="class-card" data-class="guardian"><span class="emoji">🛡️</span><strong>Ochránce</strong><span class="role">TANK · Síla</span><small>Odolný bojovník, který chrání družinu a poutá pozornost bosse.</small></button>
       <button class="class-card" data-class="paladin"><span class="emoji">⚔️</span><strong>Paladin</strong><span class="role">TANK · Síla</span><small>Obrněný ochránce, který spojuje výdrž s útočnými schopnostmi.</small></button>
-      <button class="class-card" data-class="cleric"><span class="emoji">✨</span><strong>Klerik</strong><span class="role">HEALER · Léčení</span><small>Okamžitě léčí jednotlivce i skupinu a dokáže oživovat padlé.</small></button>
-      <button class="class-card" data-class="druid"><span class="emoji">🌿</span><strong>Druid</strong><span class="role">HEALER · Léčení v čase</span><small>Obnovuje životy postupně a chrání tank trnitou kůrou.</small></button>
-      <button class="class-card" data-class="priest"><span class="emoji">🕊️</span><strong>Strážce úsvitu</strong><span class="role">PODPORA · Štíty</span><small>Proměňuje útoky v ochranné štíty a chrání družinu před poškozením.</small></button>
-      <button class="class-card" data-class="bard"><span class="emoji">🎵</span><strong>Bard</strong><span class="role">PODPORA · Posílení</span><small>Posiluje útočníky i tanky a pomáhá léčitelům s manou.</small></button>
+      <button class="class-card" data-class="cleric"><span class="emoji">✨</span><strong>Klerik</strong><span class="role">HEALER · Léčení</span><small>Přímé léčení, léčení pěti nejslabších a drahé vzkříšení padlých.</small></button>
+      <button class="class-card" data-class="druid"><span class="emoji">🌿</span><strong>Druid</strong><span class="role">HEALER · Léčení v čase</span><small>Léčí v čase, chrání tank trnitou kůrou a vrací část poškození bossovi.</small></button>
+      <button class="class-card" data-class="priest"><span class="emoji">🕊️</span><strong>Strážce úsvitu</strong><span class="role">PODPORA · Štíty</span><small>Každým útokem vytváří štít pro celou partu; Mistrovství jej výrazně zesiluje.</small></button>
+      <button class="class-card" data-class="bard"><span class="emoji">🎵</span><strong>Bard</strong><span class="role">PODPORA · Posílení</span><small>Legendární OP podpora: silný útok, mana a léčení, buff DPS i tanků.</small></button>
       <button class="class-card" data-class="warrior"><span class="emoji">⚔️</span><strong>Válečník</strong><span class="role">DPS · Síla</span><small>Silné fyzické útoky a ničivé údery.</small></button>
       <button class="class-card" data-class="assassin"><span class="emoji">🗡️</span><strong>Stínový lovec</strong><span class="role">DPS · Obratnost</span><small>Rychlé zásahy, komba a nebezpečné zakončení.</small></button>
       <button class="class-card" data-class="mage"><span class="emoji">🧙</span><strong>Mág</strong><span class="role">DPS · Inteligence</span><small>Silná kouzla a plošné poškození.</small></button>
@@ -178,9 +239,31 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
   <section class="panel hidden" id="previewPanel">
     <h2>Tvá postava je připravena</h2>
     <div id="preview"></div>
+    <div id="characterDetails"></div>
+    <div id="playerShop" class="shop-panel hidden">
+      <div class="shop-head"><div><div class="eyebrow">Přípravná fáze</div><h2 style="margin:3px 0">Obchod s výbavou</h2><p class="muted small">Nakupuješ za vlastní zlato. Nový předmět nahradí vybavení ve stejném slotu.</p></div><div class="gold-value" id="shopGold">180 zlata</div></div>
+      <div id="shopTimerNote" class="status">Obchod se otevře po zahájení přípravy učitelem.</div>
+      <div id="shopCatalog" class="shop-grid"></div>
+      <div class="character-box" style="margin-top:14px"><h3>Tvoje aktuální výbava</h3><div id="shopEquipment" class="equipment-grid"></div></div>
+    </div>
     <p class="muted small" id="playerJoinStatus">Připojení k raidu probíhá přes Firebase.</p>
     <button class="action" id="backBtn">Upravit postavu</button>
   </section>
+
+  <section class="panel battle-panel hidden" id="battlePanel" aria-live="polite">
+    <div class="battle-top">
+      <div><div class="eyebrow">Kooperativní boj</div><h2 style="margin:3px 0">Raid – přehled družiny</h2></div>
+      <div class="battle-live" id="battlePhaseLabel">● ČEKÁ SE NA BOSSE</div>
+    </div>
+    <div class="boss-frame">
+      <div class="boss-title"><span id="bossName">Raidový boss</span><span id="bossHealthText" class="muted small">Životy bosse se načtou při zahájení boje</span></div>
+      <div class="boss-bar"><div class="boss-fill" id="bossHealthFill"></div></div>
+    </div>
+    <div class="raid-hud-section"><h3>🛡️ Tankové</h3><div class="raid-hud-grid" id="tankHud"><div class="hud-empty">Tankové se zobrazí po načtení bojových dat.</div></div></div>
+    <div class="raid-hud-section"><h3>⚔️ Zbytek družiny</h3><div class="raid-hud-grid" id="partyHud"><div class="hud-empty">Čeká se na společný stav družiny.</div></div></div>
+    <p class="muted small" id="hudDataStatus">Miniatury budou průběžně zobrazovat společný stav uložený ve Firebase.</p>
+  </section>
+
   <div class="footer">RPG Raid V3 · První hratelný základ rozhraní</div>
 </main>
 <script type="module">
@@ -188,7 +271,7 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
 // Zatím pouze inicializujeme SDK; přístup k databázi zůstává uzamčený,
 // dokud nenastavíme ověřování uživatelů a bezpečnostní pravidla.
 import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import { getDatabase, ref, get, set, update, onValue, off } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+import { getDatabase, ref, get, set, update, onValue, off, push } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -206,18 +289,18 @@ const firebaseApp = initializeApp(firebaseConfig);
 const firebaseDatabase = getDatabase(firebaseApp);
 const firebaseAuth = getAuth(firebaseApp);
 window.firebaseServices = { app: firebaseApp, database: firebaseDatabase, auth: firebaseAuth };
-window.raidFirebase = { ref, get, set, update, onValue, off, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged };
+window.raidFirebase = { ref, get, set, update, onValue, off, push, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged };
 // Testovací hráči používají oddělené Firebase aplikace a anonymní účty.
 // Tím se nikdy neodhlásí ani nepřepíše učitelská relace.
 window.raidTestTools = {
-  async createPlayer(code, nickname, classId) {
+  async createPlayer(code, nickname, classId, characterData = {}) {
     const appName = `raid-test-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const testApp = initializeApp(firebaseConfig, appName);
     const testAuth = getAuth(testApp);
     const testDb = getDatabase(testApp);
     try {
       const credential = await signInAnonymously(testAuth);
-      const profile = { nickname, classId, joinedAt: Date.now(), isTest: true };
+      const profile = { ...characterData, nickname, classId, joinedAt: Date.now(), isTest: true };
       await set(ref(testDb, `raids/${code}/players/${credential.user.uid}`), profile);
       return { uid: credential.user.uid, profile };
     } finally {
@@ -235,14 +318,301 @@ const RAID_TANK_RULES = Object.freeze({strainPerBossHit:1,damageIncreasePerStrai
 const TANK_BASE_STATS = Object.freeze({guardian:{name:"Ochránce",hp:172,armor:18},paladin:{name:"Paladin",hp:155,armor:14}});
 const PREPARATION_SECONDS = 60;
 const TEACHER_UID = "pwlPEBt9E2SNpYEMfNVfkAArbWw1";
-const classes = {guardian:["Ochránce","🛡️","TANK"],paladin:["Paladin","⚔️","TANK"],cleric:["Klerik","✨","HEALER"],druid:["Druid","🌿","HEALER"],priest:["Strážce úsvitu","🕊️","PODPORA"],bard:["Bard","🎵","PODPORA"],warrior:["Válečník","⚔️","DPS"],assassin:["Stínový lovec","🗡️","DPS"],mage:["Mág","🧙","DPS"],ranger:["Hraničář","🏹","DPS"],berserker:["Berserker","🪓","DPS"],warlock:["Zaklínač kleteb","🔮","DPS"]};
+const classes = {
+  warrior:{name:"Válečník",emoji:"⚔️",role:"DPS · Síla",mainStat:"strength",mainName:"Síla",hp:112,atk:16,armor:7,tempo:12,crit:7,critSeverity:0,mastery:4,mechanic:"rage",description:"Vytrvalý bojovník. Správnými útoky buduje Hněv a následně ho promění v ničivý úder.",skills:[
+    {id:"quick",name:"Rychlý sek",type:"damage",difficulty:"easy",power:10,target:"one",text:"Spolehlivý útok. Přidává Hněv."},
+    {id:"heavy",name:"Poprava",type:"damage",difficulty:"hard",power:26,target:"one",text:"Silný úder; při vysokém Hněvu způsobí další poškození."},
+    {id:"multi",name:"Vířivý sek",type:"damage",difficulty:"medium",power:14,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Bojový pokřik",type:"buff",difficulty:"hard",cooldown:4,buff:"rage",text:"Okamžitě naplní Hněv a posílí další útok."}]},
+  assassin:{name:"Stínový lovec",emoji:"🗡️",role:"DPS · Obratnost",mainStat:"agility",mainName:"Obratnost",hp:88,atk:15,armor:4,tempo:24,crit:14,critSeverity:15,mastery:5,mechanic:"combo",description:"Zákeřný duelista. Každý úspěšný zásah buduje kombo; jeho zakončení je mimořádně nebezpečné.",skills:[
+    {id:"quick",name:"Dvojité bodnutí",type:"damage",difficulty:"easy",power:9,target:"one",text:"Rychlý útok, který buduje kombo."},
+    {id:"heavy",name:"Tichá poprava",type:"damage",difficulty:"hard",power:24,target:"one",text:"Spotřebuje kombo a zesílí se za každý jeho bod."},
+    {id:"multi",name:"Tanec čepelí",type:"damage",difficulty:"medium",power:12,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Úhyb ve stínu",type:"buff",difficulty:"hard",cooldown:4,buff:"evasion",text:"Připraví úhyb, který výrazně zmírní příští útok."}]},
+  mage:{name:"Mág",emoji:"🧙",role:"DPS · Inteligence",mainStat:"intelligence",mainName:"Inteligence",hp:80,atk:19,armor:3,tempo:10,crit:8,critSeverity:0,mastery:16,mechanic:"burn",description:"Křehký ničitel. Ohnivá kouzla zapalují cíle a Mistrovství prodlužuje i posiluje hoření.",skills:[
+    {id:"quick",name:"Ohnivá střela",type:"damage",difficulty:"easy",power:11,target:"one",text:"Základní kouzlo, které zapálí cíl."},
+    {id:"heavy",name:"Ohnivá koule",type:"damage",difficulty:"hard",power:29,target:"one",text:"Silné kouzlo s výrazným hořícím efektem."},
+    {id:"multi",name:"Výbuch živlů",type:"damage",difficulty:"medium",power:15,target:"all",text:"Zasáhne všechny nepřátele ohnivou vlnou."},
+    {id:"ultimate",name:"Přetížení many",type:"buff",difficulty:"hard",cooldown:4,buff:"arcane",text:"Zesílí hořící efekty a další kouzlo."}]},
+  guardian:{name:"Ochránce",emoji:"🛡️",role:"Tank · Síla",mainStat:"strength",mainName:"Síla",hp:172,atk:10,armor:18,tempo:5,crit:4,critSeverity:0,mastery:10,mechanic:"block",description:"Pevná zeď. Pasivně tlumí zásahy a schopností Opevnění získá silný štít.",skills:[
+    {id:"quick",name:"Úder štítem",type:"damage",difficulty:"easy",power:7,target:"one",text:"Úder, který posílí obranný postoj."},
+    {id:"heavy",name:"Mocný úder",type:"damage",difficulty:"hard",power:18,target:"one",text:"Silný úder těžkou zbraní."},
+    {id:"multi",name:"Rázová vlna",type:"damage",difficulty:"medium",power:9,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Opevnění",type:"buff",difficulty:"hard",cooldown:4,buff:"fortify",text:"Vytvoří štít a výrazně sníží příští poškození."}]},
+  bard:{name:"Bard",emoji:"🎵",role:"Podpora · Charisma",mainStat:"charisma",mainName:"Charisma",hp:108,atk:14,armor:7,tempo:15,crit:7,critSeverity:0,mastery:12,mechanic:"song",description:"Záměrně nadstandardní legendární podpůrná třída. Posiluje DPS i tanky a obnovuje manu healerům.",mana:true,gearPolicy:{rarities:["legendary"],unlimitedGold:true},skills:[
+    {id:"bard_damage",name:"Závěrečné crescendo",type:"damage",difficulty:"hard",power:29,target:"one",manaCost:24,text:"Silné poškození srovnatelné s útokem DPS."},
+    {id:"bard_mana_heal",name:"Píseň obnovy",type:"heal_and_mana",difficulty:"hard",target:"lowest5",amount:32,manaRestore:35,healerOnlyMana:true,manaCost:42,text:"Vyléčí 5 hráčů s nejnižšími HP a doplní manu ostatním healerům."},
+    {id:"bard_dps",name:"Válečná píseň",type:"buff",difficulty:"hard",target:"dps",duration:15,damageBonus:0.25,manaCost:38,text:"Na 15 sekund zvýší poškození všech DPS o 25 %."},
+    {id:"bard_tank",name:"Píseň železné vůle",type:"buff",difficulty:"hard",target:"tanks",duration:15,damageReduction:0.20,manaCost:38,text:"Na 15 sekund sníží příchozí poškození tanků o 20 %."}]},
+  ranger:{name:"Hraničář",emoji:"🏹",role:"DPS · Obratnost",mainStat:"agility",mainName:"Obratnost",hp:98,atk:15,armor:6,tempo:20,crit:10,critSeverity:5,mastery:8,mechanic:"mark",description:"Mistr přesné střelby. Označuje kořist a následné zásahy do ní jsou silnější.",skills:[
+    {id:"quick",name:"Přesný šíp",type:"damage",difficulty:"easy",power:12,target:"one",text:"Označí cíl pro další útoky."},
+    {id:"heavy",name:"Průrazný šíp",type:"damage",difficulty:"hard",power:27,target:"one",text:"Způsobí bonusové poškození označenému cíli."},
+    {id:"multi",name:"Dešťová salva",type:"damage",difficulty:"medium",power:13,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Lovecký instinkt",type:"buff",difficulty:"hard",cooldown:4,buff:"hunt",text:"Zvýší kritickou šanci a označí vybranou kořist."}]},
+  berserker:{name:"Berserker",emoji:"🪓",role:"DPS · Síla",mainStat:"strength",mainName:"Síla",hp:118,atk:18,armor:5,tempo:8,crit:11,critSeverity:20,mastery:6,mechanic:"wound",description:"Riskantní rváč. Zraňuje sebe i protivníky, ale čím méně má životů, tím tvrději udeří.",skills:[
+    {id:"quick",name:"Krvavý sek",type:"damage",difficulty:"easy",power:12,target:"one",text:"Silný útok, který zanechá krvácení."},
+    {id:"heavy",name:"Poprava berserkra",type:"damage",difficulty:"hard",power:31,target:"one",text:"Čím méně máš životů, tím větší je síla úderu."},
+    {id:"multi",name:"Vichřice seker",type:"damage",difficulty:"medium",power:14,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Boj na život a na smrt",type:"buff",difficulty:"hard",cooldown:4,buff:"bloodlust",text:"Ztratíš trochu života, ale získáš ničivou sílu."}]},
+  warlock:{name:"Zaklínač kleteb",emoji:"🔮",role:"DPS · Inteligence",mainStat:"intelligence",mainName:"Inteligence",hp:91,atk:17,armor:4,tempo:12,crit:8,critSeverity:5,mastery:17,mechanic:"curse",description:"Oslabuje protivníky kletbami. Mistrovství zvyšuje sílu kleteb a vysávání života.",skills:[
+    {id:"quick",name:"Stínový šepot",type:"damage",difficulty:"easy",power:10,target:"one",text:"Poškodí a prokleje cíl."},
+    {id:"heavy",name:"Duševní rozklad",type:"damage",difficulty:"hard",power:25,target:"one",text:"Spotřebuje kletbu a způsobí velké poškození."},
+    {id:"multi",name:"Vlna zmaru",type:"damage",difficulty:"medium",power:13,target:"all",text:"Zasáhne všechny nepřátele."},
+    {id:"ultimate",name:"Vysátí duše",type:"heal",difficulty:"hard",cooldown:4,amount:20,text:"Vysaje život z prokletých nepřátel."}]},
+  cleric:{name:"Klerik",emoji:"✨",role:"Healer · Přímé léčení",mainStat:"intelligence",mainName:"Inteligence",hp:118,atk:11,armor:9,tempo:8,crit:5,critSeverity:0,mastery:16,mechanic:"faith",mana:true,description:"Přímý léčitel a záchranář. Umí rychle léčit, oživovat padlé a má silné skupinové léčení.",skills:[
+    {id:"cleric_single",name:"Dotek světla",type:"heal",target:"one",amount:42,manaCost:18,text:"Okamžitě vyléčí jednoho vybraného hráče."},
+    {id:"cleric_five",name:"Kruh světla",type:"heal",target:"lowest5",amount:30,manaCost:34,text:"Vyléčí 5 hráčů s nejnižšími aktuálními HP."},
+    {id:"cleric_revive",name:"Vzkříšení",type:"revive",target:"one_dead",revivePercent:0.35,manaCost:82,cooldown:30,text:"Oživí jednoho padlého hráče s 35 % maximálních HP. Velmi drahé kouzlo."},
+    {id:"cleric_staff",name:"Úder holí",type:"damage",target:"boss",power:8,manaCost:0,text:"Základní útok do bosse bez spotřeby many."},
+    {id:"cleric_ultimate",name:"Božská milost",type:"heal",target:"all",amount:38,manaCost:72,cooldown:60,text:"Velké okamžité léčení celé party. Vysoká spotřeba many a dlouhý cooldown."}]},
+  druid:{name:"Druid",emoji:"🌿",role:"Healer · Léčení v čase",mainStat:"intelligence",mainName:"Inteligence",hp:125,atk:12,armor:8,tempo:11,crit:5,critSeverity:0,mastery:18,mechanic:"nature",mana:true,description:"Přírodní léčitel. Udržuje HoT efekty, chrání tanky trnitou kůrou a připravuje partu na plošné poškození.",skills:[
+    {id:"druid_single_hot",name:"Obnova",type:"hot",target:"one",amount:14,tickSeconds:3,duration:12,manaCost:20,text:"Léčí vybraného hráče postupně po dobu 12 sekund."},
+    {id:"druid_five_hot",name:"Rozkvět",type:"hot",target:"lowest5",amount:10,tickSeconds:3,duration:12,manaCost:38,text:"Přidá HoT pěti hráčům s nejnižšími HP."},
+    {id:"druid_bark",name:"Trnitá kůra",type:"tank_thorns",target:"tank",duration:12,damageReduction:0.25,reflectPercent:0.20,manaCost:34,text:"Na 12 sekund sníží tankovi příchozí poškození o 25 % a vrátí bossovi 20 % odvráceného poškození."},
+    {id:"druid_staff",name:"Úder holí",type:"damage",target:"boss",power:8,manaCost:0,text:"Základní útok do bosse bez spotřeby many."},
+    {id:"druid_ultimate",name:"Přírodní obnova",type:"hot",target:"all",amount:9,tickSeconds:3,duration:18,manaCost:76,cooldown:60,text:"Silný HoT pro celou partu po dobu 18 sekund. Vysoká spotřeba many a dlouhý cooldown."}]},
+  priest:{name:"Strážce úsvitu",emoji:"🕊️",role:"Podpora · Útočné štíty",mainStat:"intelligence",mainName:"Inteligence",hp:110,atk:12,armor:10,tempo:9,crit:5,critSeverity:0,mastery:14,mechanic:"ward",mana:true,description:"Útočný ochránce. Každým zásahem do bosse vytváří štít pro celou partu; Mistrovství tento štít výrazně zesiluje.",skills:[
+    {id:"priest_attack_ward",name:"Úder úsvitu",type:"damage_and_raid_shield",target:"boss_and_raid",power:12,shieldRatio:1,masteryShieldPerPoint:0.02,manaCost:0,text:"Způsobí poškození bossovi a vytvoří štít pro partu ve výši 100 % způsobeného poškození. Každý bod Mistrovství přidává 2 % k převodu."},
+    {id:"priest_single_shield",name:"Ochranný dotek",type:"shield",target:"one",amount:48,manaCost:22,text:"Udělí štít jednomu vybranému hráči místo léčení."},
+    {id:"priest_ultimate",name:"Svatyně úsvitu",type:"shield",target:"all",amount:58,manaCost:78,cooldown:60,text:"Vytvoří velký štít celé partě. Vysoká spotřeba many a dlouhý cooldown."}]},
+  paladin:{name:"Paladin",emoji:"🛡️✨",role:"Tank · Síla",mainStat:"strength",mainName:"Síla",hp:155,atk:13,armor:14,tempo:7,crit:6,critSeverity:0,mastery:11,mechanic:"holy",description:"Svatý obránce. Kombinuje odolnost s léčením za způsobené poškození a posvátným štítem.",skills:[
+    {id:"quick",name:"Svatý úder",type:"damage",difficulty:"easy",power:10,target:"one",text:"Útok, který obnoví část života."},
+    {id:"heavy",name:"Kladivo spravedlnosti",type:"damage",difficulty:"hard",power:24,target:"one",text:"Silný úder s léčením."},
+    {id:"multi",name:"Posvátná vlna",type:"damage",difficulty:"medium",power:12,target:"all",text:"Zasáhne všechny nepřátele a posílí obranu."},
+    {id:"ultimate",name:"Božský štít",type:"shield",difficulty:"hard",cooldown:4,amount:45,text:"Pohltí část příštího poškození."}]}
+};
 const $ = id => document.getElementById(id);
 const fb = window.raidFirebase, auth = window.firebaseServices.auth, db = window.firebaseServices.database;
+const EQUIPMENT_SLOTS = Object.freeze({weapon:"Zbraň",head:"Hlava",chest:"Hrudník",hands:"Ruce",legs:"Nohy"});
+const EQUIPMENT_RARITIES = Object.freeze([
+ {id:"common",name:"Šedá",chance:45,mult:1,price:10},
+ {id:"uncommon",name:"Zelená",chance:30,mult:1.35,price:25},
+ {id:"rare",name:"Modrá",chance:15,mult:1.8,price:45},
+ {id:"epic",name:"Fialová",chance:8,mult:2.35,price:75},
+ {id:"legendary",name:"Legendární",chance:2,mult:3.1,price:120}
+]);
+const ITEM_NAMES = Object.freeze({weapon:["Čepel","Hůl","Dlouhý luk","Válečné kladivo","Runová dýka"],head:["Kapuce","Přilba","Koruna","Maska","Diadém"],chest:["Kyrys","Robe","Kožená zbroj","Plášť","Brnění"],hands:["Rukavice","Nátepníky","Bojové omotávky","Runové rukavice","Pěstnice"],legs:["Náholenice","Kalhoty","Greaves","Lehké boty","Šněrovací boty"]});
+const LEGENDARY_CLASS_EFFECTS={
+ guardian:{name:"Pevnost posledního strážce",desc:"Zvyšuje obranu a snižuje růst tankovací zátěže.",bonus:{armor:8,mastery:4},effect:{type:"tank_guard",strainReduction:0.15}},
+ paladin:{name:"Přísaha nezlomného světla",desc:"Zvyšuje obranu a sílu posvátných schopností.",bonus:{armor:6,mastery:7},effect:{type:"holy_guard",healBonus:0.12}},
+ warrior:{name:"Hněv válečného krále",desc:"Zvyšuje sílu útoků a kritické poškození.",bonus:{strength:8,critSeverity:18},effect:{type:"damage",damageBonus:0.12}},
+ assassin:{name:"Tichý rozsudek",desc:"Zvyšuje kritickou šanci a tempo komb.",bonus:{agility:8,crit:8,tempo:5},effect:{type:"crit",critBonus:0.08}},
+ mage:{name:"Srdce arcimága",desc:"Zesiluje kouzla a mistrovství magie.",bonus:{intelligence:9,mastery:10},effect:{type:"spell",damageBonus:0.16}},
+ ranger:{name:"Luk nekonečné stezky",desc:"Zvyšuje tempo střelby a kritické zásahy.",bonus:{agility:8,tempo:8,crit:5},effect:{type:"ranged",damageBonus:0.12}},
+ berserker:{name:"Sekera rudého běsu",desc:"Zvyšuje sílu a kritické poškození; čím riskantnější boj, tím větší hrozba.",bonus:{strength:10,critSeverity:22},effect:{type:"berserk",damageBonus:0.15}},
+ warlock:{name:"Grimoár prázdnoty",desc:"Zvyšuje inteligenci a sílu kleteb.",bonus:{intelligence:9,mastery:12},effect:{type:"curse",damageBonus:0.15}},
+ cleric:{name:"Relikvie poslední milosti",desc:"Zvyšuje inteligenci, mistrovství i účinnost přímého léčení.",bonus:{intelligence:8,mastery:10},effect:{type:"healing",healBonus:0.18}},
+ druid:{name:"Kořen prastarého háje",desc:"Zesiluje HoT, regeneraci many a trnitou kůru.",bonus:{intelligence:8,mastery:12},effect:{type:"nature",hotBonus:0.18}},
+ priest:{name:"Aegis prvního úsvitu",desc:"Výrazně zesiluje štíty vytvářené útoky i ochrannými kouzly.",bonus:{intelligence:8,mastery:14},effect:{type:"shield",shieldBonus:0.22}},
+ bard:{name:"Koruna poslední symfonie",desc:"Zesiluje poškození, léčení i skupinové posílení.",bonus:{charisma:12,mastery:12,tempo:8},effect:{type:"bard",damageBonus:0.18,healBonus:0.18,buffBonus:0.18}}
+};
+function makeCharacterProfile(classId){
+ const c=classes[classId];
+ if(!c)throw new Error("Neznámé povolání.");
+ const manaStats=c.mana?manaProfile(20):null;
+ const baseHero={hp:c.hp,maxHp:c.hp,atk:c.atk,armor:c.armor,mainStat:c.mainStat,mainName:c.mainName,mainValue:20, strength:20,agility:20,intelligence:20,charisma:20,tempo:c.tempo,crit:c.crit,critSeverity:c.critSeverity,mastery:c.mastery,shield:0};
+ return {
+  profileVersion:4,classId,baseHero,hero:{...baseHero},
+  equipment:{weapon:null,head:null,chest:null,hands:null,legs:null},
+  gold:180,legendaryEffect:null,legendaryEffects:[],legendaryUsed:false,mechanicValue:0,
+  mana:manaStats?{current:manaStats.max,max:manaStats.max,regenPerSecond:manaStats.regenPerSecond,lastRegenAt:Date.now()}:null,
+  gearPolicy:c.gearPolicy||{rarities:["common","uncommon","rare","epic","legendary"],unlimitedGold:false},
+  skills:c.skills.map(s=>({...s})),combat:{hp:c.hp,shield:0,alive:true}
+ };
+}
+function manaProfile(intelligence){
+ const int=Math.max(0,Number(intelligence)||0);
+ return {max:Math.round(80+int*5),regenPerSecond:Number((0.6+int*0.055).toFixed(2))};
+}
+function spendMana(profile,amount){
+ if(!profile?.mana)return false;
+ const cost=Math.max(0,Number(amount)||0);
+ if(profile.mana.current<cost)return false;
+ profile.mana.current=Number((profile.mana.current-cost).toFixed(2));
+ return true;
+}
+function regenerateMana(profile,elapsedSeconds){
+ if(!profile?.mana)return 0;
+ const before=profile.mana.current;
+ profile.mana.current=Math.min(profile.mana.max,before+profile.mana.regenPerSecond*Math.max(0,Number(elapsedSeconds)||0));
+ return Number((profile.mana.current-before).toFixed(2));
+}
+function dawnShieldFromDamage(damage,mastery){
+ const ratio=1+Math.max(0,Number(mastery)||0)*0.02;
+ return Math.round(Math.max(0,Number(damage)||0)*ratio);
+}
+function statLabel(k){return ({tempo:"Tempo",crit:"Kritická šance",critSeverity:"Kritické poškození",mastery:"Mistrovství"})[k]||k;}
+function renderCharacterDetails(classId){
+ const c=classes[classId],p=makeCharacterProfile(classId),h=p.hero;
+ const mana=p.mana?[["Mana",p.mana.max],["Regenerace many",p.mana.regenPerSecond+" / s"]]:[];
+ const statRows=[ ["Životy",h.hp], ["Útok",h.atk], ["Obrana",h.armor], [h.mainName,h.mainValue], ["Tempo",h.tempo+" %"], ["Kritická šance",h.crit+" %"], ["Kritické poškození",(200+h.critSeverity)+" %"], ["Mistrovství",h.mastery], ...mana ];
+ const stats=statRows.map(([name,value])=>`<div class="stat-tile"><span>${escapeHtml(name)}</span><strong>${escapeHtml(value)}</strong></div>`).join("");
+ const gear=Object.entries(EQUIPMENT_SLOTS).map(([slot,label])=>`<div class="equipment-slot"><span class="muted small">${label}</span><strong>Prázdný slot</strong></div>`).join("");
+ const skills=c.skills.map(s=>`<div class="skill-entry"><strong>${escapeHtml(s.name)}</strong><small>${escapeHtml(s.text)}${s.manaCost?` · Mana: ${s.manaCost}`:" · Bez many"}${s.cooldown?` · CD: ${s.cooldown} s`:""}</small></div>`).join("");
+ $("characterDetails").innerHTML=`<div class="character-sheet"><div class="character-box"><h3>Základní statistiky</h3><div class="stat-grid">${stats}</div></div><div class="character-box"><h3>Výbava – 5 slotů</h3><p class="muted small">Vybavení nakoupíš v obchodě během společné 60sekundové přípravy.</p><div class="equipment-grid">${gear}</div></div><div class="character-box"><h3>Schopnosti povolání</h3><div class="skill-list">${skills}</div></div></div>`;
+}
+
 let selected=null, currentUser=null, currentRaidCode=null, raidListener=null, prepTicker=null, localPhase="none";
+let playerMetaUnsubscribe=null, actionQueueUnsubscribe=null;
+let seenActionIds=new Set();
+let currentPlayerUid=null, currentPlayerProfile=null, shopMeta=null, playerProfileUnsubscribe=null, shopTicker=null;
+const rarityPrice=Object.freeze({common:10,uncommon:25,rare:45,epic:75,legendary:120});
+const legendaryNames={guardian:"Pevnost posledního strážce",paladin:"Přísaha nezlomného světla",warrior:"Hněv válečného krále",assassin:"Tichý rozsudek",mage:"Srdce arcimága",ranger:"Luk nekonečné stezky",berserker:"Sekera rudého běsu",warlock:"Grimoár prázdnoty",cleric:"Relikvie poslední milosti",druid:"Kořen prastarého háje",priest:"Aegis prvního úsvitu",bard:"Koruna poslední symfonie"};
+function createShopItem(classId,slot,rarity){
+ const c=classes[classId],r=EQUIPMENT_RARITIES.find(x=>x.id===rarity),isLegendary=rarity==="legendary";
+ const slotIndex=Object.keys(EQUIPMENT_SLOTS).indexOf(slot);
+ const mult=r.mult;
+ const main=isLegendary?Math.round(9*mult):rarity==="common"?0:Math.round((2+slotIndex*.35)*mult);
+ const secondaries={};
+ if(rarity!=="common"){
+  const statSets={guardian:["mastery","tempo"],paladin:["mastery","crit"],warrior:["critSeverity","tempo"],assassin:["crit","tempo"],mage:["mastery","critSeverity"],ranger:["tempo","crit"],berserker:["critSeverity","crit"],warlock:["mastery","crit"],cleric:["mastery","tempo"],druid:["mastery","tempo"],priest:["mastery","crit"],bard:["mastery","tempo"]};
+  const preferred=statSets[classId]||["tempo","mastery"];
+  const scale=rarity==="legendary"?2.4:rarity==="epic"?1.8:rarity==="rare"?1.35:1;
+  secondaries[preferred[0]]=Math.max(1,Math.round((rarity==="legendary"?7:2+slotIndex*.2)*scale));
+  secondaries[preferred[1]]=Math.max(1,Math.round((rarity==="legendary"?5:1.5+slotIndex*.2)*scale));
+ }
+ const item={id:`${classId}_${slot}_${rarity}`,slot,slotName:EQUIPMENT_SLOTS[slot],name:isLegendary?`${legendaryNames[classId]} – ${({weapon:"zbraň",head:"koruna",chest:"roucho",hands:"rukavice",legs:"boty"})[slot]}`:`${ITEM_NAMES[slot][(slotIndex+Object.keys(classes).indexOf(classId))%ITEM_NAMES[slot].length]} ${r.name.toLowerCase()}`,rarity,rarityName:r.name,price:r.price,mult,mainStat:c.mainStat,mainName:c.mainName,main,secondaries,armorBonus:["head","chest","hands","legs"].includes(slot)?Math.round(2*mult):0,attackBonus:slot==="weapon"?Math.round(2*mult):0,legendary:null,legendaryBonus:null};
+ if(isLegendary){const spec=LEGENDARY_CLASS_EFFECTS[classId];item.legendary=spec.name+" – "+spec.desc;item.legendaryBonus=spec.bonus;item.specialEffect=spec.effect;}
+ return item;
+}
+function buildShopCatalog(classId){
+ const policy=classes[classId].gearPolicy||{};
+ return Object.keys(EQUIPMENT_SLOTS).flatMap(slot=>EQUIPMENT_RARITIES.filter(r=>!policy.rarities||policy.rarities.includes(r.id)).map(r=>createShopItem(classId,slot,r.id)));
+}
+function recalculateProfileGear(profile){
+ const base=profile.baseHero||profile.hero||{};const h={...base};
+ const effects=[];
+ for(const item of Object.values(profile.equipment||{})){
+  if(!item)continue;
+  if(item.main){h.mainValue=(Number(h.mainValue)||0)+item.main;if(item.mainStat)h[item.mainStat]=(Number(h[item.mainStat])||0)+item.main;}
+  if(item.attackBonus)h.atk=(Number(h.atk)||0)+item.attackBonus;
+  if(item.armorBonus)h.armor=(Number(h.armor)||0)+item.armorBonus;
+  for(const [k,v] of Object.entries(item.secondaries||{}))h[k]=(Number(h[k])||0)+Number(v||0);
+  if(item.legendaryBonus)for(const [k,v] of Object.entries(item.legendaryBonus))h[k]=(Number(h[k])||0)+Number(v||0);
+  if(item.specialEffect)effects.push(item.specialEffect);
+ }
+ profile.hero=h;profile.legendaryEffects=effects;profile.legendaryEffect=effects[0]||null;
+ if(profile.mana&&h.intelligence){const m=manaProfile(h.intelligence);profile.mana.max=m.max;profile.mana.regenPerSecond=m.regenPerSecond;profile.mana.current=Math.min(profile.mana.max,Number(profile.mana.current)||profile.mana.max);}
+ return profile;
+}
+function itemStatsText(item){
+ const bits=[];if(item.main)bits.push(`${item.mainName} +${item.main}`);if(item.attackBonus)bits.push(`Útok +${item.attackBonus}`);if(item.armorBonus)bits.push(`Obrana +${item.armorBonus}`);for(const [k,v] of Object.entries(item.secondaries||{}))bits.push(`${statLabel(k)} +${v}`);for(const [k,v] of Object.entries(item.legendaryBonus||{}))bits.push(`${({strength:"Síla",agility:"Obratnost",intelligence:"Inteligence",charisma:"Charisma",armor:"Obrana",mastery:"Mistrovství",tempo:"Tempo",crit:"Kritická šance",critSeverity:"Kritické poškození"})[k]||k} +${v}`);if(item.legendary)bits.push("★ "+item.legendary);return bits.join(" · ")||"Základní vybavení";
+}
+function renderShop(){
+ const panel=$("playerShop");if(!panel||!currentPlayerProfile)return;
+ const open=shopMeta?.phase==="preparation"&&Number(shopMeta.prepEndsAt||0)>Date.now();panel.classList.remove("hidden");
+ $("shopGold").textContent=classes[currentPlayerProfile.classId]?.gearPolicy?.unlimitedGold?"Neomezené zlato":`${Number(currentPlayerProfile.gold||0)} zlata`;
+ $("shopTimerNote").className="status"+(open?" good":"");
+ $("shopTimerNote").textContent=open?`Obchod je otevřený. Zbývá ${Math.max(0,Math.ceil((shopMeta.prepEndsAt-Date.now())/1000))} sekund. Po skončení přípravy se výbava uzamkne.`:shopMeta?.phase==="waiting"?"Obchod se otevře po zahájení přípravy učitelem.":"Obchod je uzavřený. Výbavu už nelze měnit.";
+ const catalog=buildShopCatalog(currentPlayerProfile.classId),equipped=currentPlayerProfile.equipment||{};
+ $("shopCatalog").innerHTML=Object.keys(EQUIPMENT_SLOTS).map(slot=>`<div class="shop-slot-title">${EQUIPMENT_SLOTS[slot]}</div>`+catalog.filter(i=>i.slot===slot).map(item=>{const canAfford=classes[currentPlayerProfile.classId]?.gearPolicy?.unlimitedGold||Number(currentPlayerProfile.gold||0)>=item.price;const isEquipped=equipped[slot]?.id===item.id;return `<div class="shop-item"><strong class="rarity-${item.rarity}">${escapeHtml(item.name)}</strong><span class="muted small">${item.rarityName} · ${item.price} zlata</span><div class="item-desc">${escapeHtml(itemStatsText(item))}</div><button class="action ${isEquipped?"":"primary"}" data-buy-item="${escapeHtml(item.id)}" ${(!open||!canAfford||isEquipped)?"disabled":""}>${isEquipped?"Nasazeno":!open?"Obchod uzavřen":!canAfford?"Nedostatek zlata":"Koupit a nasadit"}</button></div>`}).join("")).join("");
+ $("shopEquipment").innerHTML=Object.entries(EQUIPMENT_SLOTS).map(([slot,label])=>{const it=equipped[slot];return `<div class="equipment-slot"><span class="muted small">${label}</span><strong class="${it?`rarity-${it.rarity}`:""}">${it?escapeHtml(it.name):"Prázdný slot"}</strong><div class="statline">${it?escapeHtml(itemStatsText(it)):"—"}</div></div>`}).join("");
+}
+async function buyShopItem(itemId){
+ if(!currentPlayerUid||!currentRaidCode||!currentPlayerProfile)throw new Error("Chybí připojená postava.");
+ if(shopMeta?.phase!=="preparation"||Number(shopMeta.prepEndsAt||0)<=Date.now())throw new Error("Přípravná fáze už skončila. Obchod je uzavřen.");
+ const profile=JSON.parse(JSON.stringify(currentPlayerProfile));const catalog=buildShopCatalog(profile.classId);const item=catalog.find(x=>x.id===itemId);if(!item)throw new Error("Předmět v obchodě nebyl nalezen.");
+ const policy=classes[profile.classId]?.gearPolicy||{};if(!policy.unlimitedGold&&Number(profile.gold||0)<item.price)throw new Error("Na tento předmět nemáš dost zlata.");
+ if(!policy.unlimitedGold)profile.gold=Number(profile.gold||0)-item.price;
+ profile.equipment=profile.equipment||{};profile.equipment[item.slot]=item;recalculateProfileGear(profile);profile.updatedAt=Date.now();
+ await fb.update(fb.ref(db,`raids/${currentRaidCode}/players/${currentPlayerUid}`),{gold:profile.gold,equipment:profile.equipment,hero:profile.hero,baseHero:profile.baseHero,legendaryEffect:profile.legendaryEffect,legendaryEffects:profile.legendaryEffects,mana:profile.mana,updatedAt:profile.updatedAt});
+ currentPlayerProfile=profile;renderShop();status("feedback",`Zakoupeno a nasazeno: ${item.rarityName} ${item.name}.`,true);
+}
+$("shopCatalog")?.addEventListener("click",async ev=>{const btn=ev.target.closest("[data-buy-item]");if(!btn)return;btn.disabled=true;try{await buyShopItem(btn.dataset.buyItem);}catch(e){status("feedback",friendlyError(e));renderShop();}});
+
+function watchCombatActions(code){
+ if(actionQueueUnsubscribe){actionQueueUnsubscribe();actionQueueUnsubscribe=null;}
+ if(!currentUser||currentUser.uid!==TEACHER_UID)return;
+ const actionRef=fb.ref(db,`raids/${code}/actions`);
+ actionQueueUnsubscribe=fb.onValue(actionRef,snap=>{
+  const all=snap.val()||{};
+  for(const [uid,actions] of Object.entries(all)){
+   for(const [actionId,action] of Object.entries(actions||{})){
+    if(!action||action.status!=="pending"||seenActionIds.has(actionId))continue;
+    seenActionIds.add(actionId);
+    console.info("Nová bojová akce čeká na zpracování:",{uid,actionId,skillId:action.skillId,targetUid:action.targetUid||null,submittedAt:action.submittedAt});
+   }
+  }
+ },err=>console.error("Nelze načíst frontu bojových akcí:",err));
+}
+async function submitCombatAction(skillId,targetUid=null){
+ if(!currentUser||currentUser.isAnonymous!==true||!currentRaidCode)throw new Error("Hráč není připojen k raidu.");
+ if(typeof skillId!=="string"||!skillId.trim())throw new Error("Chybí identifikátor schopnosti.");
+ const metaSnap=await fb.get(fb.ref(db,`raids/${currentRaidCode}/meta`));
+ if(!metaSnap.exists()||metaSnap.val()?.phase!=="live")throw new Error("Bojové akce lze posílat pouze během aktivního raidu.");
+ const playerSnap=await fb.get(fb.ref(db,`raids/${currentRaidCode}/players/${currentUser.uid}`));
+ if(!playerSnap.exists())throw new Error("Tvoje postava nebyla v raidu nalezena.");
+ const actionRef=fb.push(fb.ref(db,`raids/${currentRaidCode}/actions/${currentUser.uid}`));
+ const payload={skillId:skillId.trim(),targetUid:typeof targetUid==="string"?targetUid:null,submittedAt:Date.now(),status:"pending"};
+ await fb.set(actionRef,payload);
+ return actionRef.key;
+}
+window.raidCombat={submit:submitCombatAction};
+function renderRaidHud(combat){
+ const tanks=$("tankHud"), party=$("partyHud");
+ if(!combat||!combat.players){
+  tanks.innerHTML='<div class="hud-empty">Bojová data zatím nejsou připravena.</div>';
+  party.innerHTML='<div class="hud-empty">Jakmile učitel spustí raid, načtou se miniatury všech hráčů.</div>';
+  $("hudDataStatus").textContent="Čeká se na společný bojový stav ve Firebase.";
+  return;
+ }
+ const players=Object.entries(combat.players).map(([uid,p])=>({uid,...p}));
+ const isTank=p=>p.role?.toLowerCase().includes("tank")||["guardian","paladin"].includes(p.classId);
+ const tanksList=players.filter(isTank).sort((a,b)=>(a.nickname||"").localeCompare(b.nickname||"","cs"));
+ const partyList=players.filter(p=>!isTank(p)).sort((a,b)=>{
+  const roleOrder={"Healer":0,"Podpora":1,"DPS":2};
+  const roleA=Object.keys(roleOrder).find(k=>(a.role||"").startsWith(k))||"DPS";
+  const roleB=Object.keys(roleOrder).find(k=>(b.role||"").startsWith(k))||"DPS";
+  return roleOrder[roleA]-roleOrder[roleB]||(a.nickname||"").localeCompare(b.nickname||"","cs");
+ });
+ const unitHtml=p=>{
+  const max=Math.max(1,Number(p.maxHp)||1), hp=Math.max(0,Math.min(max,Number(p.hp)||0));
+  const pct=Math.round(hp/max*100), shield=Math.max(0,Number(p.shield)||0);
+  const dead=p.alive===false||hp<=0;
+  const state=p.statuses||{}; const now=Date.now();
+  const classesForUnit=["raid-unit",dead?"dead":pct<=25?"critical":pct<=50?"warning":""].filter(Boolean).join(" ");
+  const statuses=[];
+  if(dead)statuses.push('<span class="unit-status danger">PADL</span>');
+  if(state.beingRevived)statuses.push('<span class="unit-status hot">OŽIVOVÁNÍ</span>');
+  if(shield>0)statuses.push(`<span class="unit-status shield">ŠTÍT ${Math.round(shield)}</span>`);
+  if(state.hotUntil&&state.hotUntil>now)statuses.push('<span class="unit-status hot">HoT</span>');
+  if(state.barkUntil&&state.barkUntil>now)statuses.push('<span class="unit-status hot">TRNITÁ KŮRA</span>');
+  if(Number(p.tankStrain)>0)statuses.push(`<span class="unit-status ${Number(p.tankStrain)>=5?'danger':''}">ZÁTĚŽ ${Number(p.tankStrain)}</span>`);
+  if(p.statusText)statuses.push(`<span class="unit-status">${escapeHtml(p.statusText)}</span>`);
+  const mana=p.mana&&Number.isFinite(Number(p.mana.max))?`<div class="unit-mana"><div class="unit-mana-fill" style="width:${Math.max(0,Math.min(100,Number(p.mana.current)/Math.max(1,Number(p.mana.max))*100))}%"></div></div><div class="unit-resource"><span>MANA</span><span>${Math.round(Number(p.mana.current)||0)} / ${Math.round(Number(p.mana.max)||0)}</span></div>`:"";
+  return `<div class="${classesForUnit}" data-player="${escapeHtml(p.uid)}"><div class="unit-head"><div class="unit-avatar">${escapeHtml(p.emoji||classes[p.classId]?.emoji||"👤")}</div><div style="min-width:0"><div class="unit-name">${escapeHtml(p.nickname||"Hráč")}</div><div class="unit-class">${escapeHtml(p.className||classes[p.classId]?.name||p.classId||"Neznámé povolání")}</div></div></div><div class="unit-hp-line"><span>${pct}%</span><span>${Math.round(hp)} / ${Math.round(max)}</span></div><div class="unit-health"><div class="unit-health-fill" style="width:${pct}%"></div></div>${mana}<div class="unit-statuses">${statuses.join("")||'<span class="unit-status">BEZ EFEKTŮ</span>'}</div></div>`;
+ };
+ tanks.innerHTML=tanksList.length?tanksList.map(unitHtml).join(""):'<div class="hud-empty">V partě není žádný tank.</div>';
+ party.innerHTML=partyList.length?partyList.map(unitHtml).join(""):'<div class="hud-empty">Zatím žádní další hráči.</div>';
+ const boss=combat.boss||{};
+ $("bossName").textContent=boss.name||"Raidový boss";
+ if(Number.isFinite(Number(boss.hp))&&Number.isFinite(Number(boss.maxHp))&&Number(boss.maxHp)>0){
+  const bp=Math.max(0,Math.min(100,Number(boss.hp)/Number(boss.maxHp)*100));
+  $("bossHealthText").textContent=`${Math.round(Number(boss.hp)).toLocaleString("cs-CZ")} / ${Math.round(Number(boss.maxHp)).toLocaleString("cs-CZ")}`;
+  $("bossHealthFill").style.width=`${bp}%`;
+ }else{$("bossHealthText").textContent="Životy bosse budou doplněny v bojové fázi";$ ("bossHealthFill").style.width="0%";}
+ $("battlePhaseLabel").textContent=combat.enraged?"● BERSERK – BOSS ZÚŘÍ":"● RAID PROBÍHÁ";
+ $("hudDataStatus").textContent=`Synchronizovaný přehled: ${players.length} hráčů · poslední aktualizace ${new Date(combat.updatedAt||Date.now()).toLocaleTimeString("cs-CZ")}.`;
+}
+function buildInitialCombat(players,startedAt){
+ const roster={};
+ for(const [uid,p] of Object.entries(players||{})){
+  const c=classes[p.classId]||{}; const hero=p.hero||{}; const current=p.combat||{};
+  const maxHp=Number(hero.hp||hero.maxHp||c.hp||100);
+  const hp=Math.max(0,Math.min(maxHp,Number(current.hp??maxHp)));
+  roster[uid]={nickname:p.nickname||"Hráč",classId:p.classId||"",className:c.name||p.classId||"Neznámé povolání",emoji:c.emoji||"👤",role:c.role||"DPS",hp,maxHp,shield:Number(current.shield||hero.shield||0),alive:current.alive!==false&&hp>0,mana:p.mana?{current:Number(p.mana.current??p.mana.max)||0,max:Number(p.mana.max)||0}:null,statuses:{},tankStrain:0};
+ }
+ return {version:1,phase:"active",startedAt,updatedAt:startedAt,enraged:false,boss:{name:"Raidový boss"},players:roster};
+}
+function applyRaidMeta(m){
+ const live=m?.phase==="live";
+ $("battlePanel").classList.toggle("hidden",!live);
+ if(live)renderRaidHud(m.combat||null);
+}
 function status(id,msg,good=false){$(id).className="status"+(good?" good":" bad");$(id).textContent=msg;}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function updateJoin(){const nick=$("nickname").value.trim();$("joinBtn").disabled=!(nick.length>=2&&selected);}
-document.querySelectorAll(".class-card").forEach(card=>card.addEventListener("click",()=>{document.querySelectorAll(".class-card").forEach(c=>c.classList.remove("selected"));card.classList.add("selected");selected=card.dataset.class;status("feedback","Vybráno: "+classes[selected][0]+".",true);updateJoin();}));
+document.querySelectorAll(".class-card").forEach(card=>card.addEventListener("click",()=>{document.querySelectorAll(".class-card").forEach(c=>c.classList.remove("selected"));card.classList.add("selected");selected=card.dataset.class;status("feedback","Vybráno: "+classes[selected].name+".",true);updateJoin();}));
 $("nickname").addEventListener("input",updateJoin);
 $("clearBtn").addEventListener("click",()=>{selected=null;document.querySelectorAll(".class-card").forEach(c=>c.classList.remove("selected"));status("feedback","Výběr byl zrušen.");updateJoin();});
 function showTeacherLogin(show){$("teacherLogin").classList.toggle("hidden",!show);if(!show&& !currentUser) $("teacherDashboard").classList.add("hidden");}
@@ -263,8 +633,19 @@ fb.onAuthStateChanged(auth,async user=>{
 });
 function makeRaidCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c;}
 async function createRaid(){if(!currentUser||currentUser.uid!==TEACHER_UID)throw new Error("Nejsi přihlášen jako učitel.");let code,path,snap;for(let i=0;i<8;i++){code=makeRaidCode();path=`raids/${code}`;snap=await fb.get(fb.ref(db,`${path}/meta`));if(!snap.exists())break;code=null;}if(!code)throw new Error("Nepodařilo se vytvořit jedinečný kód. Zkus to znovu.");const now=Date.now();await fb.set(fb.ref(db,`${path}/meta`),{teacherUid:TEACHER_UID,phase:"waiting",createdAt:now,prepEndsAt:null,updatedAt:now});currentRaidCode=code;$("teacherRaidCode").textContent=code;$("raidCode").value=code;$("raidControls").classList.remove("hidden");status("teacherStatus","Raid byl založen. Kód předej hráčům.",true);watchRaid(code);}
-function watchRaid(code){if(raidListener){fb.off(fb.ref(db,`raids/${currentRaidCode}/meta`));fb.off(fb.ref(db,`raids/${currentRaidCode}/players`));}currentRaidCode=code;fb.onValue(fb.ref(db,`raids/${code}/meta`),snap=>{const m=snap.val();if(!m)return;localPhase=m.phase;renderPhase(m);});fb.onValue(fb.ref(db,`raids/${code}/players`),snap=>{const players=snap.val()||{};const entries=Object.entries(players);$("playerCount").textContent=String(entries.length);$("teacherRoster").innerHTML=entries.length?entries.map(([uid,p])=>`<div class="player${p.isTest?" test-player":""}"><strong>${escapeHtml(p.nickname||"Hráč")}${p.isTest?'<span class="test-tag">TEST</span>':""}</strong><span>${escapeHtml(classes[p.classId]?.[0]||p.classId||"Bez povolání")}</span></div>`).join(""):'<div class="muted small">Zatím nikdo.</div>';});}
-function renderPhase(m={}){const phase=m.phase||localPhase;const ends=m.prepEndsAt||null;const left=phase==="preparation"&&ends?Math.max(0,Math.ceil((ends-Date.now())/1000)):phase==="ready"||phase==="live"?0:60;$("prepTimer").textContent=`00:${String(left).padStart(2,"0")}`;$("prepTimer").classList.toggle("running",phase==="preparation");$("raidStatus").textContent=({waiting:"Čeká se na hráče",preparation:"Výběr výbavy",ready:"Příprava dokončena",live:"Raid probíhá"})[phase]||"Raid není založen";$("phaseLabel").textContent=({waiting:"Raid založen – čeká se na spuštění přípravy",preparation:"VŠICHNI HRÁČI MAJÍ ČAS NA NÁKUP",ready:"Výběr výbavy je uzavřen",live:"BOSS JE AKTIVNÍ"})[phase]||"Čeká se na spuštění přípravy";$("timerHint").textContent=phase==="preparation"?"Nákup se automaticky uzavře po 60 sekundách.":phase==="ready"?"Učitel může spustit raid.":phase==="live"?"Bojový systém bude doplněn v další fázi.":"Odpočet začne až po pokynu učitele.";$("startPrep").disabled=phase!=="waiting";$("finishPrep").disabled=phase!=="preparation";$("startRaid").disabled=phase!=="ready";if(prepTicker)clearInterval(prepTicker);if(phase==="preparation")prepTicker=setInterval(()=>{const n=Math.max(0,Math.ceil((ends-Date.now())/1000));$("prepTimer").textContent=`00:${String(n).padStart(2,"0")}`;if(n<=0){clearInterval(prepTicker);prepTicker=null;autoFinishPrep();}},250);}
+function watchRaid(code){if(raidListener){fb.off(fb.ref(db,`raids/${currentRaidCode}/meta`));fb.off(fb.ref(db,`raids/${currentRaidCode}/players`));}currentRaidCode=code;seenActionIds=new Set();watchCombatActions(code);fb.onValue(fb.ref(db,`raids/${code}/meta`),snap=>{const m=snap.val();if(!m)return;localPhase=m.phase;renderPhase(m);applyRaidMeta(m);});fb.onValue(fb.ref(db,`raids/${code}/players`),snap=>{const players=snap.val()||{};const entries=Object.entries(players);$("playerCount").textContent=String(entries.length);$("teacherRoster").innerHTML=entries.length?entries.map(([uid,p])=>`<div class="player${p.isTest?" test-player":""}"><strong>${escapeHtml(p.nickname||"Hráč")}${p.isTest?'<span class="test-tag">TEST</span>':""}</strong><span>${escapeHtml(classes[p.classId]?.name||p.classId||"Bez povolání")}</span></div>`).join(""):'<div class="muted small">Zatím nikdo.</div>';});}
+function watchPlayerRaid(code){
+ if(playerMetaUnsubscribe)playerMetaUnsubscribe();if(playerProfileUnsubscribe)playerProfileUnsubscribe();
+ currentRaidCode=code;currentPlayerUid=currentUser?.uid||auth.currentUser?.uid||null;
+ playerMetaUnsubscribe=fb.onValue(fb.ref(db,`raids/${code}/meta`),snap=>{
+  const m=snap.val();if(!m)return;shopMeta=m;localPhase=m.phase||"waiting";applyRaidMeta(m);renderShop();
+  if(shopTicker){clearInterval(shopTicker);shopTicker=null;}if(m.phase==="preparation")shopTicker=setInterval(()=>{renderShop();if(shopMeta?.phase!=="preparation"||Number(shopMeta.prepEndsAt||0)<=Date.now()){clearInterval(shopTicker);shopTicker=null;}},1000);
+  if(m.phase==="live")$("playerJoinStatus").textContent="Raid probíhá. Bojový přehled se synchronizuje pro celou družinu.";
+  else $("playerJoinStatus").textContent=m.phase==="preparation"?"Probíhá společná 60sekundová příprava. Můžeš nakupovat a měnit výbavu.":m.phase==="ready"?"Příprava skončila. Tvoje výbava je uzamčena.":"Jsi připojen do raidu. Čekej na pokyn učitele.";
+ },err=>{$("hudDataStatus").textContent="Nepodařilo se načíst společný stav raidu: "+(err?.message||"chyba oprávnění");});
+ if(currentPlayerUid)playerProfileUnsubscribe=fb.onValue(fb.ref(db,`raids/${code}/players/${currentPlayerUid}`),snap=>{if(!snap.exists())return;currentPlayerProfile=snap.val();renderShop();},err=>{$("shopTimerNote").textContent="Nepodařilo se načíst výbavu: "+(err?.message||"chyba oprávnění");});
+}
+function renderPhase(m={}){const phase=m.phase||localPhase;const ends=m.prepEndsAt||null;const left=phase==="preparation"&&ends?Math.max(0,Math.ceil((ends-Date.now())/1000)):phase==="ready"||phase==="live"?0:60;$("prepTimer").textContent=`00:${String(left).padStart(2,"0")}`;$("prepTimer").classList.toggle("running",phase==="preparation");$("raidStatus").textContent=({waiting:"Čeká se na hráče",preparation:"Výběr výbavy",ready:"Příprava dokončena",live:"Raid probíhá"})[phase]||"Raid není založen";$("phaseLabel").textContent=({waiting:"Raid založen – čeká se na spuštění přípravy",preparation:"VŠICHNI HRÁČI MAJÍ ČAS NA NÁKUP",ready:"Výběr výbavy je uzavřen",live:"BOSS JE AKTIVNÍ"})[phase]||"Čeká se na spuštění přípravy";$("timerHint").textContent=phase==="preparation"?"Nákup se automaticky uzavře po 60 sekundách.":phase==="ready"?"Učitel může spustit raid.":phase==="live"?"Raid běží. Skupinové miniatury zobrazují společný stav družiny; fronta bojových akcí je připravena pro další část bojového jádra.":"Odpočet začne až po pokynu učitele.";$("startPrep").disabled=phase!=="waiting";$("finishPrep").disabled=phase!=="preparation";$("startRaid").disabled=phase!=="ready";if(prepTicker)clearInterval(prepTicker);if(phase==="preparation")prepTicker=setInterval(()=>{const n=Math.max(0,Math.ceil((ends-Date.now())/1000));$("prepTimer").textContent=`00:${String(n).padStart(2,"0")}`;if(n<=0){clearInterval(prepTicker);prepTicker=null;autoFinishPrep();}},250);}
 async function setPhase(phase,extra={}){if(!currentRaidCode||!currentUser||currentUser.uid!==TEACHER_UID)throw new Error("Není aktivní učitelský raid.");await fb.update(fb.ref(db,`raids/${currentRaidCode}/meta`),{phase,updatedAt:Date.now(),...extra});}
 async function autoFinishPrep(){if(localPhase!=="preparation")return;try{await setPhase("ready",{prepEndsAt:null});status("teacherStatus","Čas vypršel. Nákup se uzavřel.",true);}catch(e){status("teacherStatus",friendlyError(e));}}
 $("createRaid").addEventListener("click",async()=>{try{await createRaid();}catch(e){status("teacherStatus",friendlyError(e));}});
@@ -281,7 +662,8 @@ $("createTestPlayers").addEventListener("click",async()=>{
     if(metaSnap.val().phase!=="waiting")throw new Error("Testovací hráče lze přidávat jen ve fázi čekání.");
     for(let i=0;i<count;i++){
       const nickname=`TEST${String(i+1).padStart(2,"0")}`;
-      await window.raidTestTools.createPlayer(currentRaidCode,nickname,classIds[i%classIds.length]);
+      const classId=classIds[i%classIds.length];
+      await window.raidTestTools.createPlayer(currentRaidCode,nickname,classId,makeCharacterProfile(classId));
       created++;
       status("testStatus",`Vytvořeno ${created} z ${count} testovacích postav…`,true);
     }
@@ -304,15 +686,22 @@ $("removeTestPlayers").addEventListener("click",async()=>{
 });
 $("startPrep").addEventListener("click",async()=>{try{await setPhase("preparation",{prepEndsAt:Date.now()+PREPARATION_SECONDS*1000});status("teacherStatus","Přípravná fáze spuštěna. Všem běží společná minuta.",true);}catch(e){status("teacherStatus",friendlyError(e));}});
 $("finishPrep").addEventListener("click",async()=>{try{await setPhase("ready",{prepEndsAt:null});status("teacherStatus","Učitel ukončil nákup předčasně.",true);}catch(e){status("teacherStatus",friendlyError(e));}});
-$("startRaid").addEventListener("click",async()=>{try{await setPhase("live",{prepEndsAt:null,startedAt:Date.now()});status("teacherStatus","Raid byl spuštěn. Bojový systém bude následovat.",true);}catch(e){status("teacherStatus",friendlyError(e));}});
+$("startRaid").addEventListener("click",async()=>{try{
+ const startedAt=Date.now();
+ const snap=await fb.get(fb.ref(db,`raids/${currentRaidCode}/players`));
+ const roster=snap.val()||{};
+ const combat=buildInitialCombat(roster,startedAt);
+ await fb.update(fb.ref(db,`raids/${currentRaidCode}/meta`),{phase:"live",prepEndsAt:null,startedAt,combat,updatedAt:startedAt});
+ status("teacherStatus","Raid byl spuštěn. Načetly se miniatury a výchozí životy celé družiny.",true);
+ }catch(e){status("teacherStatus",friendlyError(e));}});
 $("teacherLogout").addEventListener("click",async()=>{try{await fb.signOut(auth);showTeacherLogin(true);}catch(e){status("teacherLoginStatus",friendlyError(e));}});
 $("joinBtn").addEventListener("click",async()=>{
  const nickname=$("nickname").value.trim(),code=$("raidCode").value.trim().toUpperCase();if(nickname.length<2||!selected)return;if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){status("feedback","Zadej platný šestimístný kód raidu.");return;}
- try{let user=auth.currentUser;if(!user||!user.isAnonymous){await fb.signOut(auth);const cred=await fb.signInAnonymously(auth);user=cred.user;}const metaSnap=await fb.get(fb.ref(db,`raids/${code}/meta`));if(!metaSnap.exists())throw new Error("Raid s tímto kódem neexistuje.");const meta=metaSnap.val();if(meta.phase!=="waiting")throw new Error("Raid už nepřijímá nové hráče.");const profile={nickname,classId:selected,joinedAt:Date.now()};await fb.set(fb.ref(db,`raids/${code}/players/${user.uid}`),profile);currentRaidCode=code;$("preview").innerHTML=`<div class="notice"><div class="icon">${classes[selected][1]}</div><div><strong>${escapeHtml(nickname)}</strong><span>${escapeHtml(classes[selected][0])} · ${classes[selected][2]}</span><div class="muted small">Kód raidu: ${escapeHtml(code)}</div></div></div>`;$("previewPanel").classList.remove("hidden");status("feedback","Připojení do raidu proběhlo úspěšně.",true);$("playerJoinStatus").textContent="Jsi připojen do raidu. Čekej na pokyn učitele.";$("previewPanel").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){status("feedback",friendlyError(e));}
+ try{let user=auth.currentUser;if(!user||!user.isAnonymous){await fb.signOut(auth);const cred=await fb.signInAnonymously(auth);user=cred.user;}const metaSnap=await fb.get(fb.ref(db,`raids/${code}/meta`));if(!metaSnap.exists())throw new Error("Raid s tímto kódem neexistuje.");const meta=metaSnap.val();if(meta.phase!=="waiting")throw new Error("Raid už nepřijímá nové hráče.");const profile={...makeCharacterProfile(selected),nickname,classId:selected,joinedAt:Date.now()};await fb.set(fb.ref(db,`raids/${code}/players/${user.uid}`),profile);currentPlayerUid=user.uid;currentPlayerProfile=profile;currentRaidCode=code;watchPlayerRaid(code);$("preview").innerHTML=`<div class="notice"><div class="icon">${classes[selected].emoji}</div><div><strong>${escapeHtml(nickname)}</strong><span>${escapeHtml(classes[selected].name)} · ${escapeHtml(classes[selected].role)}</span><div class="muted small">Kód raidu: ${escapeHtml(code)}</div></div></div>`;
+  renderCharacterDetails(selected);$("previewPanel").classList.remove("hidden");status("feedback","Připojení do raidu proběhlo úspěšně.",true);$("playerJoinStatus").textContent="Jsi připojen do raidu. Čekej na pokyn učitele.";$("previewPanel").scrollIntoView({behavior:"smooth",block:"center"});}catch(e){status("feedback",friendlyError(e));}
 });
 $("backBtn").addEventListener("click",()=>$("previewPanel").classList.add("hidden"));
 // Anonymous identity is created only when a player joins; this avoids a needless guest session for teachers.
 </script>
 </body>
 </html>
-
