@@ -160,6 +160,20 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
     </div>
     <div class="actions"><button class="action primary" id="teacherLoginBtn">Přihlásit učitele</button></div>
     <div id="teacherLoginStatus" class="status" role="status">Přihlášení je ověřováno přes Firebase.</div>
+    <details id="teacherSignupPanel" style="margin-top:14px">
+      <summary style="cursor:pointer;font-weight:700">Mám pozvánku – vytvořit učitelský účet</summary>
+      <p class="muted small">Zaregistruj se e-mailem z pozvánky, ověř adresu přes e-mail od Firebase a potom odešli žádost o schválení.</p>
+      <div class="formrow">
+        <div><label for="teacherSignupEmail">E-mail z pozvánky</label><input id="teacherSignupEmail" type="email" autocomplete="email" placeholder="kolega@skola.cz"></div>
+        <div><label for="teacherSignupPassword">Vlastní heslo (alespoň 6 znaků)</label><input id="teacherSignupPassword" type="password" autocomplete="new-password" placeholder="Vlastní heslo"></div>
+      </div>
+      <div class="formrow">
+        <div><label for="teacherSignupInvite">Kód pozvánky</label><input id="teacherSignupInvite" autocomplete="off" placeholder="Kód z pozvánky"></div>
+        <div class="actions"><button class="action primary" id="teacherSignupBtn" type="button">Vytvořit účet a poslat ověření</button></div>
+      </div>
+      <div class="actions"><button class="action hidden" id="teacherRequestBtn" type="button">Ověřil jsem e-mail – odeslat žádost</button></div>
+      <div id="teacherSignupStatus" class="status" role="status">Přístup získáš až po schválení hlavním administrátorem.</div>
+    </details>
   </section>
 
   <section class="panel teacher-panel hidden" id="teacherDashboard">
@@ -199,6 +213,17 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
     </div>
     <div class="teacher-note" style="margin-top:14px">Raidy a jejich fáze se ukládají do Firebase. Přehled připojených hráčů se průběžně synchronizuje. Postavy ukládají statistiky, schopnosti a pět slotů výbavy. Obchod je otevřený pouze během společné 120sekundové přípravy. Bojový stav se ukládá a po obnovení stránky lze raid znovu otevřít.</div>
     <h2 style="margin-top:20px">Připojení hráči</h2><div id="teacherRoster" class="roster"><div class="muted small">Zatím nikdo.</div></div>
+    <section id="adminTeacherTools" class="test-tools hidden" style="margin-top:20px">
+      <h2>👑 Správa učitelů</h2>
+      <p class="muted small">Vytvářej pozvánky pro kolegy, schvaluj jejich registrace a odebírej učitelský přístup. Pozvánku odešleš ze svého e-mailu pomocí připraveného textu.</p>
+      <div class="formrow">
+        <div><label for="inviteTeacherEmail">E-mail kolegy</label><input id="inviteTeacherEmail" type="email" placeholder="kolega@skola.cz"></div>
+        <div class="actions"><button class="action primary" id="createTeacherInvite" type="button">Vytvořit pozvánku</button></div>
+      </div>
+      <div id="teacherInviteStatus" class="status" role="status">Pozvánky může vytvářet pouze hlavní administrátor.</div>
+      <h3>Čekající žádosti</h3><div id="teacherRequestsList" class="roster"><div class="muted small">Žádné čekající žádosti.</div></div>
+      <h3 style="margin-top:16px">Schválení učitelé</h3><div id="approvedTeachersList" class="roster"><div class="muted small">Zatím žádní další učitelé.</div></div>
+    </section>
     <div class="test-tools">
       <h2>🧪 Testovací režim učitele</h2>
       <p class="muted small">Vytvoří samostatné anonymní identity hráčů, aniž by odhlásil učitelský účet. Testovací postavy budou v seznamu označené.</p>
@@ -312,7 +337,7 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
 // dokud nenastavíme ověřování uživatelů a bezpečnostní pravidla.
 import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import { getDatabase, ref, get, set, update, onValue, off, push } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
-import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB1DG_GK7vYuxR5VK_lHnZIDEYnW-H1xGU",
@@ -329,7 +354,7 @@ const firebaseApp = initializeApp(firebaseConfig);
 const firebaseDatabase = getDatabase(firebaseApp);
 const firebaseAuth = getAuth(firebaseApp);
 window.firebaseServices = { app: firebaseApp, database: firebaseDatabase, auth: firebaseAuth };
-window.raidFirebase = { ref, get, set, update, onValue, off, push, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged };
+window.raidFirebase = { ref, get, set, update, onValue, off, push, signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, signOut, onAuthStateChanged };
 // Testovací hráči používají oddělené Firebase aplikace a anonymní účty.
 // Tím se nikdy neodhlásí ani nepřepíše učitelská relace.
 window.raidTestTools = {
@@ -493,6 +518,7 @@ function renderCharacterDetails(classId){
 }
 
 let selected=null, currentUser=null, currentRaidCode=null, raidListener=null, rosterListener=null, prepTicker=null, localPhase="none";
+let currentUserRole="none", teacherRequestsUnsub=null, teachersUnsub=null, ownTeacherRoleUnsub=null;
 let bardUnlocked=false;
 const BARD_PASSWORD="Nebinární_bizon_edison";
 const TEACHER_RAID_STORAGE_KEY="rpgRaidV3TeacherRaidCode";
@@ -569,7 +595,7 @@ $("shopCatalog")?.addEventListener("click",async ev=>{const btn=ev.target.closes
 
 function watchCombatActions(code){
  if(actionQueueUnsubscribe){actionQueueUnsubscribe();actionQueueUnsubscribe=null;}
- if(!currentUser||currentUser.uid!==TEACHER_UID)return;
+ if(!isTeacherSession())return;
  const actionRef=fb.ref(db,`raids/${code}/actions`);
  actionQueueUnsubscribe=fb.onValue(actionRef,snap=>{
   const all=snap.val()||{};
@@ -902,7 +928,7 @@ function normalizeCombatState(input){
  return c;
 }
 function startCombatEngine(code,combat){
- if(!currentUser||currentUser.uid!==TEACHER_UID)return;
+ if(!isTeacherSession())return;
  if(engineInterval&&engineCode===code)return;
  stopCombatEngine();engineCode=code;engineCombat=normalizeCombatState(combat);engineLastWrite=Date.now();
  // Chybějící údaje (např. boss HP po starší chybě) opravíme hned při obnovení.
@@ -933,11 +959,76 @@ async function tickCombatEngine(){
 }
 function applyRaidMeta(m){
  const live=m?.phase==="live";$("battlePanel").classList.toggle("hidden",!live);
- if(live){renderRaidHud(m.combat||null);renderPlayerBattleActions(m.combat||null);if(currentUser?.uid===TEACHER_UID&&m.combat)startCombatEngine(currentRaidCode,m.combat);}
- else {$("playerBattleActions").classList.add("hidden");if(currentUser?.uid===TEACHER_UID)stopCombatEngine();}
+ if(live){renderRaidHud(m.combat||null);renderPlayerBattleActions(m.combat||null);if(isTeacherSession()&&m.combat)startCombatEngine(currentRaidCode,m.combat);}
+ else {$("playerBattleActions").classList.add("hidden");if(isTeacherSession())stopCombatEngine();}
 }
 function status(id,msg,good=false){$(id).className="status"+(good?" good":" bad");$(id).textContent=msg;}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function isTeacherSession(){return !!currentUser&&!currentUser.isAnonymous&&(currentUserRole==="admin"||currentUserRole==="teacher");}
+function isAdminSession(){return !!currentUser&&!currentUser.isAnonymous&&currentUserRole==="admin";}
+async function refreshUserRole(user){
+ currentUserRole="none";
+ if(!user||user.isAnonymous)return currentUserRole;
+ if(user.uid===TEACHER_UID){currentUserRole="admin";return currentUserRole;}
+ if(!user.emailVerified)return currentUserRole;
+ const snap=await fb.get(fb.ref(db,`teachers/${user.uid}`));
+ if(snap.exists()&&snap.val()?.role==="teacher")currentUserRole="teacher";
+ return currentUserRole;
+}
+function makeInviteCode(){const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();}
+function renderTeacherRequests(data={}){
+ const entries=Object.entries(data||{}).filter(([,v])=>v&&v.status==="pending");
+ $("teacherRequestsList").innerHTML=entries.length?entries.map(([uid,r])=>`<div class="player"><div><strong>${escapeHtml(r.email||"Bez e-mailu")}</strong><span class="small muted">UID: ${escapeHtml(uid)}</span></div><div class="actions"><button class="action primary" data-approve-teacher="${escapeHtml(uid)}" type="button">Schválit</button><button class="action" data-reject-teacher="${escapeHtml(uid)}" type="button">Zamítnout</button></div></div>`).join(""):'<div class="muted small">Žádné čekající žádosti.</div>';
+}
+function renderApprovedTeachers(data={}){
+ const entries=Object.entries(data||{}).filter(([uid,v])=>uid!==TEACHER_UID&&v&&v.role==="teacher");
+ $("approvedTeachersList").innerHTML=entries.length?entries.map(([uid,t])=>`<div class="player"><div><strong>${escapeHtml(t.email||"Učitel")}</strong><span class="small muted">UID: ${escapeHtml(uid)}</span></div><button class="action" data-revoke-teacher="${escapeHtml(uid)}" type="button">Odebrat přístup</button></div>`).join(""):'<div class="muted small">Zatím žádní další učitelé.</div>';
+}
+function watchAdminLists(){
+ if(teacherRequestsUnsub)teacherRequestsUnsub();if(teachersUnsub)teachersUnsub();
+ teacherRequestsUnsub=fb.onValue(fb.ref(db,"teacherRequests"),snap=>renderTeacherRequests(snap.val()||{}),e=>status("teacherInviteStatus","Načtení žádostí selhalo: "+friendlyError(e)));
+ teachersUnsub=fb.onValue(fb.ref(db,"teachers"),snap=>renderApprovedTeachers(snap.val()||{}),e=>status("teacherInviteStatus","Načtení učitelů selhalo: "+friendlyError(e)));
+}
+async function createTeacherInvite(){
+ if(!isAdminSession())throw new Error("Pozvánky může vytvářet pouze hlavní administrátor.");
+ const email=$("inviteTeacherEmail").value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))throw new Error("Zadej platný e-mail kolegy.");
+ const code=makeInviteCode(),now=Date.now();
+ await fb.set(fb.ref(db,`teacherInvites/${code}`),{email,createdAt:now,createdBy:currentUser.uid,status:"open"});
+ const inviteUrl=`${location.origin}${location.pathname}?teacherInvite=${code}`;
+ const body=`Dobrý den,\n\nbyl(a) jste pozván(a) do učitelského prostředí RPG Raid.\n\nOtevřete odkaz: ${inviteUrl}\nE-mail pro registraci: ${email}\n\nVytvořte si vlastní heslo, ověřte e-mail a odešlete žádost o přístup. Administrátor ji následně schválí.\n\nRPG Raid`;
+ try{await navigator.clipboard.writeText(body);status("teacherInviteStatus",`Pozvánka pro ${email} byla vytvořena. Text pozvánky včetně odkazu je zkopírován – vlož ho do e-mailu kolegovi.`,true);}catch(_){status("teacherInviteStatus",`Pozvánka pro ${email} byla vytvořena. Kód: ${code}. Odkaz: ${inviteUrl}. Zkopíruj údaje do e-mailu kolegovi.`,true);}
+ $("inviteTeacherEmail").value="";
+}
+async function approveTeacher(uid){
+ if(!isAdminSession())throw new Error("Pouze hlavní administrátor může schvalovat učitele.");
+ const snap=await fb.get(fb.ref(db,`teacherRequests/${uid}`));if(!snap.exists())throw new Error("Žádost už neexistuje.");const req=snap.val();
+ await fb.set(fb.ref(db,`teachers/${uid}`),{email:req.email,role:"teacher",approvedAt:Date.now(),approvedBy:currentUser.uid});
+ if(req.inviteCode)await fb.update(fb.ref(db,`teacherInvites/${req.inviteCode}`),{status:"used",usedBy:uid,usedAt:Date.now()});
+ await fb.set(fb.ref(db,`teacherRequests/${uid}`),null);
+ status("teacherInviteStatus",`Učitel ${req.email} byl schválen.`,true);
+}
+async function rejectTeacher(uid){
+ if(!isAdminSession())throw new Error("Pouze hlavní administrátor může zamítat žádosti.");
+ const snap=await fb.get(fb.ref(db,`teacherRequests/${uid}`));if(snap.exists()){const req=snap.val();if(req.inviteCode)await fb.update(fb.ref(db,`teacherInvites/${req.inviteCode}`),{status:"rejected"});}
+ await fb.set(fb.ref(db,`teacherRequests/${uid}`),null);status("teacherInviteStatus","Žádost byla zamítnuta.",true);
+}
+async function revokeTeacher(uid){
+ if(!isAdminSession())throw new Error("Pouze hlavní administrátor může odebírat učitele.");
+ const snap=await fb.get(fb.ref(db,`teachers/${uid}`));if(!snap.exists())return;const email=snap.val()?.email||uid;
+ if(!confirm(`Opravdu odebrat učitelský přístup účtu ${email}?`))return;
+ await fb.set(fb.ref(db,`teachers/${uid}`),null);status("teacherInviteStatus",`Učitelský přístup účtu ${email} byl odebrán.`,true);
+}
+async function submitTeacherRequest(){
+ const user=auth.currentUser;if(!user||user.isAnonymous)throw new Error("Nejdříve se přihlas registrovaným e-mailem.");
+ await user.reload();await user.getIdToken(true);
+ if(!user.emailVerified)throw new Error("Nejdříve otevři ověřovací e-mail od Firebase a potvrď svou adresu.");
+ const code=$("teacherSignupInvite").value.trim().toUpperCase();if(!code)throw new Error("Zadej kód z pozvánky.");
+ const inv=await fb.get(fb.ref(db,`teacherInvites/${code}`));if(!inv.exists())throw new Error("Pozvánka nebyla nalezena.");
+ const invite=inv.val();if(invite.status!=="open"||String(invite.email||"").toLowerCase()!==String(user.email||"").toLowerCase())throw new Error("Pozvánka nepatří tomuto e-mailu nebo už není platná.");
+ await fb.set(fb.ref(db,`teacherRequests/${user.uid}`),{email:user.email.toLowerCase(),inviteCode:code,createdAt:Date.now(),status:"pending"});
+ status("teacherSignupStatus","Žádost byla odeslána. Počkej na schválení hlavním administrátorem.",true);
+}
+
 function updateJoin(){const nick=$("nickname").value.trim();$("joinBtn").disabled=!(nick.length>=2&&selected);}
 function selectPlayerClass(card,id){document.querySelectorAll(".class-card").forEach(c=>c.classList.remove("selected"));card.classList.add("selected");selected=id;status("feedback","Vybráno: "+classes[selected].name+".",true);updateJoin();}
 document.querySelectorAll(".class-card[data-class]").forEach(card=>card.addEventListener("click",()=>selectPlayerClass(card,card.dataset.class)));
@@ -953,20 +1044,49 @@ $("teacherClose").addEventListener("click",()=>showTeacherLogin(false));
 $("teacherLoginBtn").addEventListener("click",async()=>{
  const email=$("teacherEmail").value.trim(), password=$("teacherPassword").value;
  if(!email||!password){status("teacherLoginStatus","Vyplň e-mail a heslo.");return;}
- try{const cred=await fb.signInWithEmailAndPassword(auth,email,password);if(cred.user.uid!==TEACHER_UID){await fb.signOut(auth);throw new Error("Tento účet nemá oprávnění učitele.");}status("teacherLoginStatus","Učitelský účet byl ověřen.",true);}
- catch(e){status("teacherLoginStatus",friendlyError(e));}
+ try{
+  const cred=await fb.signInWithEmailAndPassword(auth,email,password);currentUser=cred.user;await refreshUserRole(cred.user);
+  if(!isTeacherSession()){$("teacherSignupPanel").open=true;$("teacherRequestBtn").classList.remove("hidden");status("teacherLoginStatus",cred.user.emailVerified?"Účet zatím není schválený. Pokud máš pozvánku, odešli žádost o přístup.":"Nejdříve ověř svůj e-mail z doručené zprávy Firebase.");return;}
+  status("teacherLoginStatus","Učitelský účet byl ověřen.",true);
+ }catch(e){status("teacherLoginStatus",friendlyError(e));}
 });
-function friendlyError(e){const c=e?.code||"";if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found"))return "Nesprávný e-mail nebo heslo.";if(c.includes("too-many-requests"))return "Příliš mnoho pokusů. Zkus to později.";return e?.message||"Přihlášení se nezdařilo.";}
+$("teacherSignupBtn").addEventListener("click",async()=>{
+ const email=$("teacherSignupEmail").value.trim().toLowerCase(),password=$("teacherSignupPassword").value,code=$("teacherSignupInvite").value.trim().toUpperCase();
+ if(!email||password.length<6||!code){status("teacherSignupStatus","Vyplň e-mail, heslo alespoň 6 znaků a kód pozvánky.");return;}
+ try{
+  const cred=await fb.createUserWithEmailAndPassword(auth,email,password);
+  const inv=await fb.get(fb.ref(db,`teacherInvites/${code}`));
+  if(!inv.exists()||inv.val()?.status!=="open"||String(inv.val()?.email||"").toLowerCase()!==email){await fb.signOut(auth);throw new Error("Pozvánka neodpovídá zadanému e-mailu nebo už není platná.");}
+  await fb.sendEmailVerification(cred.user);await fb.signOut(auth);
+  status("teacherSignupStatus","Účet byl vytvořen. Firebase poslal ověřovací e-mail. Potvrď adresu, vrať se sem, přihlas se a odešli žádost o schválení.",true);
+ }catch(e){status("teacherSignupStatus",friendlyError(e));}
+});
+$("teacherRequestBtn").addEventListener("click",async()=>{const btn=$("teacherRequestBtn");btn.disabled=true;try{await submitTeacherRequest();}catch(e){status("teacherSignupStatus",friendlyError(e));}finally{btn.disabled=false;}});
+$("createTeacherInvite").addEventListener("click",async()=>{const btn=$("createTeacherInvite");btn.disabled=true;try{await createTeacherInvite();}catch(e){status("teacherInviteStatus",friendlyError(e));}finally{btn.disabled=false;}});
+$("teacherRequestsList").addEventListener("click",async ev=>{const a=ev.target.closest("[data-approve-teacher]"),r=ev.target.closest("[data-reject-teacher]");try{if(a)await approveTeacher(a.dataset.approveTeacher);else if(r)await rejectTeacher(r.dataset.rejectTeacher);}catch(e){status("teacherInviteStatus",friendlyError(e));}});
+$("approvedTeachersList").addEventListener("click",async ev=>{const b=ev.target.closest("[data-revoke-teacher]");if(!b)return;try{await revokeTeacher(b.dataset.revokeTeacher);}catch(e){status("teacherInviteStatus",friendlyError(e));}});
+function friendlyError(e){const c=e?.code||"";if(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found"))return "Nesprávný e-mail nebo heslo.";if(c.includes("email-already-in-use"))return "Tento e-mail už má účet. Přihlas se a odešli žádost o přístup.";if(c.includes("weak-password"))return "Heslo musí mít alespoň 6 znaků.";if(c.includes("too-many-requests"))return "Příliš mnoho pokusů. Zkus to později.";if(c.includes("permission-denied"))return "Firebase odmítl operaci. Zkontroluj, zda jsou nasazena nová bezpečnostní pravidla.";return e?.message||"Operace se nezdařila.";}
 fb.onAuthStateChanged(auth,async user=>{
- currentUser=user;
- const isTeacher=!!user&&user.uid===TEACHER_UID&&!user.isAnonymous;
- if(isTeacher){
+ if(ownTeacherRoleUnsub){ownTeacherRoleUnsub();ownTeacherRoleUnsub=null;}
+ currentUser=user;currentUserRole="none";
+ try{await refreshUserRole(user);}catch(e){console.warn("Ověření role uživatele selhalo:",e);}
+ const allowed=isTeacherSession();
+ if(allowed){
   $("teacherLogin").classList.add("hidden");$("teacherDashboard").classList.remove("hidden");$("teacherToggle").textContent="🎓 Učitelský panel – přihlášen";
+  $("adminTeacherTools").classList.toggle("hidden",!isAdminSession());
+  if(isAdminSession())watchAdminLists();else{
+   if(teacherRequestsUnsub)teacherRequestsUnsub();if(teachersUnsub)teachersUnsub();
+   ownTeacherRoleUnsub=fb.onValue(fb.ref(db,`teachers/${user.uid}`),snap=>{if(!snap.exists()||snap.val()?.role!=="teacher"){currentUserRole="none";$("teacherDashboard").classList.add("hidden");status("teacherLoginStatus","Učitelský přístup byl odebrán.");fb.signOut(auth).catch(()=>{});}});
+  }
   let savedCode="";try{savedCode=localStorage.getItem(TEACHER_RAID_STORAGE_KEY)||"";}catch(_){}
   if(savedCode){$("restoreRaidCode").value=savedCode;openExistingRaid(savedCode,true).catch(e=>status("teacherStatus","Poslední raid se nepodařilo automaticky obnovit: "+friendlyError(e)+". Kód můžeš zadat ručně.",false));}
+ }else{
+  $("teacherDashboard").classList.add("hidden");$("adminTeacherTools").classList.add("hidden");$("teacherToggle").textContent="🎓 Učitelský panel";
+  if(user&&!user.isAnonymous){$("teacherLogin").classList.remove("hidden");$("teacherSignupPanel").open=true;$("teacherRequestBtn").classList.remove("hidden");if(user.emailVerified)status("teacherLoginStatus","Účet čeká na schválení. Zadej kód pozvánky a odešli žádost.");else status("teacherLoginStatus","Ověř e-mail z doručené zprávy Firebase.");}
+  else{if(teacherRequestsUnsub)teacherRequestsUnsub();if(teachersUnsub)teachersUnsub();if(user?.isAnonymous)console.info("Hráč přihlášen anonymně.");}
  }
- else{$("teacherDashboard").classList.add("hidden");$("teacherToggle").textContent="🎓 Učitelský panel";if(user?.isAnonymous)console.info("Hráč přihlášen anonymně.");}
 });
+const inviteFromUrl=new URLSearchParams(location.search).get("teacherInvite");if(inviteFromUrl){$("teacherSignupInvite").value=inviteFromUrl.toUpperCase();$("teacherSignupPanel").open=true;$("teacherLogin").classList.remove("hidden");}
 function makeRaidCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c;}
 function rememberTeacherRaid(code){try{localStorage.setItem(TEACHER_RAID_STORAGE_KEY,code);}catch(e){console.warn("Kód raidu nelze uložit do prohlížeče:",e);}}
 async function openExistingRaid(code,quiet=false){
@@ -975,13 +1095,13 @@ async function openExistingRaid(code,quiet=false){
  const snap=await fb.get(fb.ref(db,`raids/${code}/meta`));
  if(!snap.exists())throw new Error("Raid s tímto kódem nebyl nalezen.");
  const meta=snap.val();
- if(meta.teacherUid!==TEACHER_UID)throw new Error("Tento raid není založený pod tvým učitelským účtem.");
+ if(meta.teacherUid!==currentUser?.uid&&!isAdminSession())throw new Error("Tento raid není založený pod tvým učitelským účtem.");
  rememberTeacherRaid(code);$("restoreRaidCode").value=code;
  $("teacherRaidCode").textContent=code;$("raidCode").value=code;$("raidControls").classList.remove("hidden");
  watchRaid(code);
  if(!quiet)status("teacherStatus",`Obnoven přístup k raidu ${code}. Stav: ${meta.phase}.`,true);
 }
-async function createRaid(){if(!currentUser||currentUser.uid!==TEACHER_UID)throw new Error("Nejsi přihlášen jako učitel.");let code,path,snap;for(let i=0;i<8;i++){code=makeRaidCode();path=`raids/${code}`;snap=await fb.get(fb.ref(db,`${path}/meta`));if(!snap.exists())break;code=null;}if(!code)throw new Error("Nepodařilo se vytvořit jedinečný kód. Zkus to znovu.");const now=Date.now();await fb.set(fb.ref(db,`${path}/meta`),{teacherUid:TEACHER_UID,phase:"waiting",createdAt:now,prepEndsAt:null,updatedAt:now});currentRaidCode=code;rememberTeacherRaid(code);$("restoreRaidCode").value=code;$("teacherRaidCode").textContent=code;$("raidCode").value=code;$("raidControls").classList.remove("hidden");status("teacherStatus","Raid byl založen. Kód předej hráčům.",true);watchRaid(code);}
+async function createRaid(){if(!isTeacherSession())throw new Error("Nejsi přihlášen jako učitel.");let code,path,snap;for(let i=0;i<8;i++){code=makeRaidCode();path=`raids/${code}`;snap=await fb.get(fb.ref(db,`${path}/meta`));if(!snap.exists())break;code=null;}if(!code)throw new Error("Nepodařilo se vytvořit jedinečný kód. Zkus to znovu.");const now=Date.now();await fb.set(fb.ref(db,`${path}/meta`),{teacherUid:currentUser.uid,phase:"waiting",createdAt:now,prepEndsAt:null,updatedAt:now});currentRaidCode=code;rememberTeacherRaid(code);$("restoreRaidCode").value=code;$("teacherRaidCode").textContent=code;$("raidCode").value=code;$("raidControls").classList.remove("hidden");status("teacherStatus","Raid byl založen. Kód předej hráčům.",true);watchRaid(code);}
 function watchRaid(code){
  if(raidListener){raidListener();raidListener=null;}if(rosterListener){rosterListener();rosterListener=null;}
  currentRaidCode=code;rememberTeacherRaid(code);seenActionIds=new Set();watchCombatActions(code);
@@ -989,7 +1109,7 @@ function watchRaid(code){
  rosterListener=fb.onValue(fb.ref(db,`raids/${code}/players`),snap=>{const players=snap.val()||{};const entries=Object.entries(players);$("playerCount").textContent=String(entries.length);$("teacherRoster").innerHTML=entries.length?entries.map(([uid,p])=>`<div class="player${p.isTest?" test-player":""}"><div><strong>${escapeHtml(p.nickname||"Hráč")}${p.isTest?'<span class="test-tag">TEST</span>':""}</strong><span>${escapeHtml(classes[p.classId]?.name||p.classId||"Bez povolání")}</span></div><button class="remove-player" style="display:inline-flex!important;visibility:visible!important;opacity:1!important" type="button" data-remove-player="${escapeHtml(uid)}" title="Vyřadit hráče">✖ Vyřadit</button></div>`).join(""):'<div class="muted small">Zatím nikdo.</div>';},err=>status("teacherStatus","Nepodařilo se načíst hráče: "+friendlyError(err)));
 }
 async function removeRaidPlayer(uid){
- if(!currentUser||currentUser.uid!==TEACHER_UID||currentUser.isAnonymous)throw new Error("Hráče může vyřadit pouze přihlášený učitel.");
+ if(!isTeacherSession())throw new Error("Hráče může vyřadit pouze přihlášený učitel.");
  if(!currentRaidCode||!uid)throw new Error("Chybí aktivní raid nebo hráč.");
  const playerSnap=await fb.get(fb.ref(db,`raids/${currentRaidCode}/players/${uid}`));if(!playerSnap.exists())return;
  const player=playerSnap.val(),nickname=player.nickname||"Hráč";
@@ -1021,13 +1141,13 @@ function watchPlayerRaid(code){
 $("kickedDismiss").addEventListener("click",()=>$("kickedOverlay").classList.add("hidden"));
 function formatCountdown(totalSeconds){const minutes=Math.floor(totalSeconds/60);const seconds=totalSeconds%60;return `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;}
 function renderPhase(m={}){const phase=m.phase||localPhase;const ends=m.prepEndsAt||null;const left=phase==="preparation"&&ends?Math.max(0,Math.ceil((ends-Date.now())/1000)):phase==="ready"||phase==="live"?0:PREPARATION_SECONDS;$("prepTimer").textContent=formatCountdown(left);$("prepTimer").classList.toggle("running",phase==="preparation");$("raidStatus").textContent=({waiting:"Čeká se na hráče",preparation:"Výběr výbavy",ready:"Příprava dokončena",live:"Raid probíhá"})[phase]||"Raid není založen";$("phaseLabel").textContent=({waiting:"Raid založen – čeká se na spuštění přípravy",preparation:"VŠICHNI HRÁČI MAJÍ ČAS NA NÁKUP",ready:"Výběr výbavy je uzavřen",live:"BOSS JE AKTIVNÍ"})[phase]||"Čeká se na spuštění přípravy";$("timerHint").textContent=phase==="preparation"?"Nákup se automaticky uzavře po 120 sekundách.":phase==="ready"?"Učitel může spustit raid.":phase==="live"?"Raid běží. Používej schopnosti a každou minutu řeš matematickou výzvu.":"Odpočet začne až po pokynu učitele.";$("startPrep").disabled=phase!=="waiting";$("finishPrep").disabled=phase!=="preparation";$("startRaid").disabled=phase!=="ready";if(prepTicker)clearInterval(prepTicker);if(phase==="preparation")prepTicker=setInterval(()=>{const n=Math.max(0,Math.ceil((ends-Date.now())/1000));$("prepTimer").textContent=formatCountdown(n);if(n<=0){clearInterval(prepTicker);prepTicker=null;autoFinishPrep();}},250);}
-async function setPhase(phase,extra={}){if(!currentRaidCode||!currentUser||currentUser.uid!==TEACHER_UID)throw new Error("Není aktivní učitelský raid.");await fb.update(fb.ref(db,`raids/${currentRaidCode}/meta`),{phase,updatedAt:Date.now(),...extra});}
+async function setPhase(phase,extra={}){if(!currentRaidCode||!isTeacherSession())throw new Error("Není aktivní učitelský raid.");await fb.update(fb.ref(db,`raids/${currentRaidCode}/meta`),{phase,updatedAt:Date.now(),...extra});}
 async function autoFinishPrep(){if(localPhase!=="preparation")return;try{await setPhase("ready",{prepEndsAt:null});status("teacherStatus","Čas vypršel. Nákup se uzavřel.",true);}catch(e){status("teacherStatus",friendlyError(e));}}
 $("createRaid").addEventListener("click",async()=>{try{await createRaid();}catch(e){status("teacherStatus",friendlyError(e));}});
 $("openExistingRaid").addEventListener("click",async()=>{const btn=$("openExistingRaid");btn.disabled=true;try{await openExistingRaid($("restoreRaidCode").value,false);}catch(e){status("teacherStatus",friendlyError(e));}finally{btn.disabled=false;}});
 $("restoreRaidCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("openExistingRaid").click();});
 $("createTestPlayers").addEventListener("click",async()=>{
-  if(!currentUser||currentUser.uid!==TEACHER_UID||currentUser.isAnonymous){status("testStatus","Testovací režim může spustit pouze přihlášený učitel.");return;}
+  if(!isTeacherSession()){status("testStatus","Testovací režim může spustit pouze přihlášený učitel.");return;}
   if(!currentRaidCode){status("testStatus","Nejprve založ raid.");return;}
   const count=Math.max(1,Math.min(12,Number.parseInt($("testPlayerCount").value,10)||1));
   $("createTestPlayers").disabled=true;
@@ -1049,7 +1169,7 @@ $("createTestPlayers").addEventListener("click",async()=>{
   finally{$("createTestPlayers").disabled=false;}
 });
 $("removeTestPlayers").addEventListener("click",async()=>{
-  if(!currentUser||currentUser.uid!==TEACHER_UID||currentUser.isAnonymous){status("testStatus","Odebírat testovací hráče může pouze přihlášený učitel.");return;}
+  if(!isTeacherSession()){status("testStatus","Odebírat testovací hráče může pouze přihlášený učitel.");return;}
   if(!currentRaidCode){status("testStatus","Nejprve otevři raid.");return;}
   $("removeTestPlayers").disabled=true;
   try{
