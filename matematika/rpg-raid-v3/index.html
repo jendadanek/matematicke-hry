@@ -543,7 +543,7 @@ async function buyShopItem(itemId){
  const policy=classes[profile.classId]?.gearPolicy||{};if(!policy.unlimitedGold&&Number(profile.gold||0)<item.price)throw new Error("Na tento předmět nemáš dost zlata.");
  if(!policy.unlimitedGold)profile.gold=Number(profile.gold||0)-item.price;
  profile.equipment=profile.equipment||{};profile.equipment[item.slot]=item;recalculateProfileGear(profile);profile.updatedAt=Date.now();
- await fb.update(fb.ref(db,`raids/${currentRaidCode}/players/${currentPlayerUid}`),{gold:profile.gold,equipment:profile.equipment,hero:profile.hero,baseHero:profile.baseHero,legendaryEffect:profile.legendaryEffect,legendaryEffects:profile.legendaryEffects,mana:profile.mana,updatedAt:profile.updatedAt});
+ await fb.update(fb.ref(db,`raids/${currentRaidCode}/players/${currentPlayerUid}`),{gold:profile.gold,equipment:profile.equipment,hero:profile.hero,baseHero:profile.baseHero,legendaryEffect:profile.legendaryEffect,legendaryEffects:profile.legendaryEffects,...(profile.mana?{mana:profile.mana}:{}),updatedAt:profile.updatedAt});
  currentPlayerProfile=profile;renderShop();status("feedback",`Zakoupeno a nasazeno: ${item.rarityName} ${item.name}.`,true);
 }
 $("shopCatalog")?.addEventListener("click",async ev=>{const btn=ev.target.closest("[data-buy-item]");if(!btn)return;btn.disabled=true;try{await buyShopItem(btn.dataset.buyItem);}catch(e){status("feedback",friendlyError(e));renderShop();}});
