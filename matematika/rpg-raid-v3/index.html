@@ -28,7 +28,7 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
 .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .status{padding:11px 14px;border-radius:10px;background:#152337;border:1px solid #405873;color:var(--muted);margin-top:12px}
 .status.good{color:var(--green);border-color:#39775f}.status.bad{color:var(--red);border-color:#874b4b}
-.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-top:12px}
+.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:9px;margin-top:12px}
 .player{background:#263b55;border:1px solid #405873;border-radius:10px;padding:10px}.player strong{display:block}.player span{font-size:.83rem;color:var(--muted)}
 .footer{color:#8fa3ba;text-align:center;padding:20px 0 6px;font-size:.82rem}
 .hidden{display:none!important}
@@ -94,7 +94,7 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
 .raid-unit.warning{border-color:#d69b45;background:linear-gradient(145deg,#4a3b2b,#2d2b2b)}
 .raid-unit.dead{opacity:.58;filter:grayscale(.7)}
 .raid-unit.target-selectable{cursor:pointer;transition:border-color .15s,box-shadow .15s}.raid-unit.target-selectable:hover{border-color:#9fc8f5;box-shadow:0 0 0 2px #79baff33}.raid-unit.target-selected{border-color:#79baff;box-shadow:0 0 0 2px #79baff88}
-.player{display:flex;align-items:center;justify-content:space-between;gap:10px}.player>div{min-width:0}.remove-player{padding:6px 9px;font-size:.78rem;white-space:nowrap;border-color:#a34b57;color:#ffb5b8}.results-table{width:100%;border-collapse:collapse;font-size:.84rem}.results-table th,.results-table td{padding:8px 7px;border-bottom:1px solid #405873;text-align:left;white-space:nowrap}.results-table th{color:var(--gold)}#raidResults .notice{min-width:0}
+.player{display:flex;align-items:center;justify-content:space-between;gap:10px}.player>div{min-width:0;flex:1}.player .remove-player{display:inline-flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto;align-items:center;justify-content:center;min-width:92px;padding:8px 10px;font-size:.82rem;line-height:1.2;white-space:nowrap;background:#71313d!important;border:1px solid #e07883!important;border-radius:8px;color:#fff!important;font-weight:800;cursor:pointer}.player .remove-player:hover{background:#963e4b!important}.results-table{width:100%;border-collapse:collapse;font-size:.84rem}.results-table th,.results-table td{padding:8px 7px;border-bottom:1px solid #405873;text-align:left;white-space:nowrap}.results-table th{color:var(--gold)}#raidResults .notice{min-width:0}
 .unit-head{display:flex;align-items:center;gap:8px;min-width:0}
 .unit-avatar{width:37px;height:37px;flex:0 0 37px;border-radius:50%;display:grid;place-items:center;background:#17263a;border:2px solid #7188a4;font-size:1.28rem}
 .raid-unit.critical .unit-avatar{border-color:#ff737d}.raid-unit.warning .unit-avatar{border-color:#e3b15d}
@@ -952,7 +952,7 @@ function watchRaid(code){
  if(raidListener){raidListener();raidListener=null;}if(rosterListener){rosterListener();rosterListener=null;}
  currentRaidCode=code;rememberTeacherRaid(code);seenActionIds=new Set();watchCombatActions(code);
  raidListener=fb.onValue(fb.ref(db,`raids/${code}/meta`),snap=>{const m=snap.val();if(!m)return;localPhase=m.phase;renderPhase(m);applyRaidMeta(m);},err=>status("teacherStatus","Nepodařilo se načíst raid: "+friendlyError(err)));
- rosterListener=fb.onValue(fb.ref(db,`raids/${code}/players`),snap=>{const players=snap.val()||{};const entries=Object.entries(players);$("playerCount").textContent=String(entries.length);$("teacherRoster").innerHTML=entries.length?entries.map(([uid,p])=>`<div class="player${p.isTest?" test-player":""}"><div><strong>${escapeHtml(p.nickname||"Hráč")}${p.isTest?'<span class="test-tag">TEST</span>':""}</strong><span>${escapeHtml(classes[p.classId]?.name||p.classId||"Bez povolání")}</span></div><button class="action remove-player" type="button" data-remove-player="${escapeHtml(uid)}" title="Vyřadit hráče">Vyřadit</button></div>`).join(""):'<div class="muted small">Zatím nikdo.</div>';},err=>status("teacherStatus","Nepodařilo se načíst hráče: "+friendlyError(err)));
+ rosterListener=fb.onValue(fb.ref(db,`raids/${code}/players`),snap=>{const players=snap.val()||{};const entries=Object.entries(players);$("playerCount").textContent=String(entries.length);$("teacherRoster").innerHTML=entries.length?entries.map(([uid,p])=>`<div class="player${p.isTest?" test-player":""}"><div><strong>${escapeHtml(p.nickname||"Hráč")}${p.isTest?'<span class="test-tag">TEST</span>':""}</strong><span>${escapeHtml(classes[p.classId]?.name||p.classId||"Bez povolání")}</span></div><button class="remove-player" style="display:inline-flex!important;visibility:visible!important;opacity:1!important" type="button" data-remove-player="${escapeHtml(uid)}" title="Vyřadit hráče">✖ Vyřadit</button></div>`).join(""):'<div class="muted small">Zatím nikdo.</div>';},err=>status("teacherStatus","Nepodařilo se načíst hráče: "+friendlyError(err)));
 }
 async function removeRaidPlayer(uid){
  if(!currentUser||currentUser.uid!==TEACHER_UID||currentUser.isAnonymous)throw new Error("Hráče může vyřadit pouze přihlášený učitel.");
