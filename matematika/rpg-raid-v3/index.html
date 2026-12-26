@@ -94,6 +94,7 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
 .raid-unit.warning{border-color:#d69b45;background:linear-gradient(145deg,#4a3b2b,#2d2b2b)}
 .raid-unit.dead{opacity:.58;filter:grayscale(.7)}
 .raid-unit.target-selectable{cursor:pointer;transition:border-color .15s,box-shadow .15s}.raid-unit.target-selectable:hover{border-color:#9fc8f5;box-shadow:0 0 0 2px #79baff33}.raid-unit.target-selected{border-color:#79baff;box-shadow:0 0 0 2px #79baff88}
+.player{display:flex;align-items:center;justify-content:space-between;gap:10px}.player>div{min-width:0}.remove-player{padding:6px 9px;font-size:.78rem;white-space:nowrap;border-color:#a34b57;color:#ffb5b8}.results-table{width:100%;border-collapse:collapse;font-size:.84rem}.results-table th,.results-table td{padding:8px 7px;border-bottom:1px solid #405873;text-align:left;white-space:nowrap}.results-table th{color:var(--gold)}#raidResults .notice{min-width:0}
 .unit-head{display:flex;align-items:center;gap:8px;min-width:0}
 .unit-avatar{width:37px;height:37px;flex:0 0 37px;border-radius:50%;display:grid;place-items:center;background:#17263a;border:2px solid #7188a4;font-size:1.28rem}
 .raid-unit.critical .unit-avatar{border-color:#ff737d}.raid-unit.warning .unit-avatar{border-color:#e3b15d}
@@ -241,13 +242,19 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
       <button class="class-card" data-class="cleric"><span class="emoji">✨</span><strong>Klerik</strong><span class="role">HEALER · Léčení</span><small>Přímé léčení, léčení pěti nejslabších a drahé vzkříšení padlých.</small></button>
       <button class="class-card" data-class="druid"><span class="emoji">🌿</span><strong>Druid</strong><span class="role">HEALER · Léčení v čase</span><small>Léčí v čase, chrání tank trnitou kůrou a vrací část poškození bossovi.</small></button>
       <button class="class-card" data-class="priest"><span class="emoji">🕊️</span><strong>Strážce úsvitu</strong><span class="role">PODPORA · Štíty</span><small>Každým útokem vytváří štít pro celou partu; Mistrovství jej výrazně zesiluje.</small></button>
-      <button class="class-card" data-class="bard"><span class="emoji">🎵</span><strong>Bard</strong><span class="role">PODPORA · Posílení</span><small>Legendární OP podpora: silný útok, mana a léčení, buff DPS i tanků.</small></button>
+      <button class="class-card" id="secretBardCard" type="button"><span class="emoji">🔒</span><strong>Tajné povolání</strong><span class="role">???</span><small>Vyžaduje heslo.</small></button>
       <button class="class-card" data-class="warrior"><span class="emoji">⚔️</span><strong>Válečník</strong><span class="role">DPS · Síla</span><small>Silné fyzické útoky a ničivé údery.</small></button>
       <button class="class-card" data-class="assassin"><span class="emoji">🗡️</span><strong>Stínový lovec</strong><span class="role">DPS · Obratnost</span><small>Rychlé zásahy, komba a nebezpečné zakončení.</small></button>
       <button class="class-card" data-class="mage"><span class="emoji">🧙</span><strong>Mág</strong><span class="role">DPS · Inteligence</span><small>Silná kouzla a plošné poškození.</small></button>
       <button class="class-card" data-class="ranger"><span class="emoji">🏹</span><strong>Hraničář</strong><span class="role">DPS · Obratnost</span><small>Přesné střely a označování nebezpečných cílů.</small></button>
       <button class="class-card" data-class="berserker"><span class="emoji">🪓</span><strong>Berserker</strong><span class="role">DPS · Síla</span><small>Riskantní bojovník, který je nebezpečnější s ubývajícími životy.</small></button>
       <button class="class-card" data-class="warlock"><span class="emoji">🔮</span><strong>Zaklínač kleteb</strong><span class="role">DPS · Inteligence</span><small>Oslabuje bosse kletbami a vysává z něj život.</small></button>
+    </div>
+    <div id="bardUnlock" class="character-box hidden" style="margin-top:12px">
+      <h3>Tajné povolání</h3>
+      <p class="muted small">Zadej heslo pro odemknutí Barda.</p>
+      <div class="formrow"><div><label for="bardPassword">Heslo</label><input id="bardPassword" type="password" autocomplete="off" placeholder="Heslo"></div><div class="actions"><button class="action" id="unlockBard" type="button">Odemknout</button></div></div>
+      <div id="bardMessage" class="status" role="status"></div>
     </div>
     <div class="actions">
       <button class="action primary" id="joinBtn" disabled>Vstoupit do přípravné místnosti</button>
@@ -285,6 +292,7 @@ button.action:hover{background:#3d6288}button.primary{background:#b98532;color:#
       <div class="character-box"><h3>Tvoje schopnosti</h3><p class="muted small">Počkej na zahájení boje.</p></div>
     </div>
     <p class="muted small" id="hudDataStatus">Miniatury budou průběžně zobrazovat společný stav uložený ve Firebase.</p>
+    <div id="raidResults" class="character-box hidden" style="margin-top:16px"></div>
   </section>
 
   <div class="footer">RPG Raid V3 · První hratelný základ rozhraní</div>
@@ -363,7 +371,7 @@ const classes = {
     {id:"multi",name:"Rázová vlna",type:"damage",difficulty:"medium",power:9,target:"all",text:"Zasáhne všechny nepřátele."},
     {id:"ultimate",name:"Opevnění",type:"buff",difficulty:"hard",cooldown:4,buff:"fortify",text:"Vytvoří štít a výrazně sníží příští poškození."}]},
   bard:{name:"Bard",emoji:"🎵",role:"Podpora · Charisma",mainStat:"charisma",mainName:"Charisma",hp:108,atk:14,armor:7,tempo:15,crit:7,critSeverity:0,mastery:12,mechanic:"song",description:"Záměrně nadstandardní legendární podpůrná třída. Posiluje DPS i tanky a obnovuje manu healerům.",mana:true,gearPolicy:{rarities:["legendary"],unlimitedGold:true},skills:[
-    {id:"bard_damage",name:"Závěrečné crescendo",type:"damage",difficulty:"hard",cooldownSeconds:8,power:29,target:"one",manaCost:24,text:"Silné poškození srovnatelné s útokem DPS."},
+    {id:"bard_damage",name:"Závěrečné crescendo",type:"damage",difficulty:"hard",power:29,target:"one",manaCost:24,text:"Silné poškození srovnatelné s útokem DPS. Bez cooldownu."},
     {id:"bard_mana_heal",name:"Píseň obnovy",type:"heal_and_mana",difficulty:"hard",target:"lowest5",amount:32,manaRestore:35,healerOnlyMana:true,manaCost:42,text:"Vyléčí 5 hráčů s nejnižšími HP a doplní manu ostatním healerům."},
     {id:"bard_dps",name:"Válečná píseň",type:"buff",difficulty:"hard",target:"dps",duration:15,damageBonus:0.25,manaCost:38,text:"Na 15 sekund zvýší poškození všech DPS o 25 %."},
     {id:"bard_tank",name:"Píseň železné vůle",type:"buff",difficulty:"hard",target:"tanks",duration:15,damageReduction:0.20,manaCost:38,text:"Na 15 sekund sníží příchozí poškození tanků o 20 %."}]},
@@ -476,6 +484,8 @@ function renderCharacterDetails(classId){
 }
 
 let selected=null, currentUser=null, currentRaidCode=null, raidListener=null, rosterListener=null, prepTicker=null, localPhase="none";
+let bardUnlocked=false;
+const BARD_PASSWORD="Nebinární_bizon_edison";
 const TEACHER_RAID_STORAGE_KEY="rpgRaidV3TeacherRaidCode";
 let playerMetaUnsubscribe=null, actionQueueUnsubscribe=null;
 let seenActionIds=new Set();
@@ -591,6 +601,7 @@ function damageToUnit(unit,raw,now,aoe=false){
  if(unit.statuses?.evasionUntil>now){damage=Math.max(1,Math.round(damage*0.25));unit.statuses.evasionUntil=0;}
  const absorbed=Math.min(Math.max(0,Number(unit.shield)||0),damage);unit.shield=Math.max(0,(Number(unit.shield)||0)-absorbed);damage-=absorbed;
  unit.hp=Math.max(0,Number(unit.hp||0)-damage);unit.alive=unit.hp>0;
+ unit.stats=unit.stats||{damage:0,healing:0,reducedDamage:0};unit.stats.reducedDamage=(Number(unit.stats.reducedDamage)||0)+Math.max(0,Math.round(Number(raw||0)-damage));
  return {damage,absorbed};
 }
 function pickLowestPlayers(combat,count=5){return Object.entries(combat.players).filter(([,p])=>p.alive!==false&&p.hp>0).sort((a,b)=>(a[1].hp/a[1].maxHp)-(b[1].hp/b[1].maxHp)).slice(0,count);}
@@ -599,6 +610,7 @@ function shieldUnit(unit,amount,mastery=0){const value=Math.round(amount*(1+Math
 function recordCombatLog(combat,message,now){combat.log=combat.log||[];combat.log.unshift({at:now,text:message});combat.log=combat.log.slice(0,12);}
 async function saveEngineCombat(){
  if(!engineCode||!engineCombat)return;
+ ensureRaidResults(engineCombat);
  engineCombat.updatedAt=Date.now();
  const metaRef=fb.ref(db,`raids/${engineCode}/meta`);
  const snap=await fb.get(metaRef);if(!snap.exists()||snap.val().phase!=="live")return;
@@ -637,7 +649,7 @@ async function processCombatAction({uid,actionId,action}){
  }
  if(!skill){combat.processedActions[actionId]=true;return saveEngineCombat();}
  unit.cooldowns=unit.cooldowns||{};
- if(Number(unit.cooldowns[skill.id]||0)>now||Number(unit.globalCooldownUntil||0)>now){combat.processedActions[actionId]=true;return saveEngineCombat();}
+ if(Number(unit.cooldowns[skill.id]||0)>now||(unit.classId!=="bard"&&Number(unit.globalCooldownUntil||0)>now)){combat.processedActions[actionId]=true;return saveEngineCombat();}
  const hero=profile.hero||{},math=activeMathBuff(unit,now);
  const baseCost=Math.max(0,Number(skill.manaCost)||0),cost=Math.max(0,Math.round(baseCost*(1-math.manaDiscount)));
  if(unit.mana&&Number(unit.mana.current)<cost){recordCombatLog(combat,`${unit.nickname}: nedostatek many pro ${skill.name}.`,now);combat.processedActions[actionId]=true;return saveEngineCombat();}
@@ -671,32 +683,32 @@ async function processCombatAction({uid,actionId,action}){
   const critChance=Math.min(75,Math.max(0,Number(hero.crit||unit.crit)||0));const critical=Math.random()*100<critChance;
   if(critical)raw*=2+(Number(hero.critSeverity||unit.critSeverity)||0)/100;
   const bossArmor=Math.max(0,Number(combat.boss.armor)||0);const damage=Math.max(1,Math.round(raw*100/(100+bossArmor*2.5)));
-  combat.boss.hp=Math.max(0,combat.boss.hp-damage);message+=` – boss −${damage}${critical?" (kritický zásah)":""}.`;
+  combat.boss.hp=Math.max(0,combat.boss.hp-damage);unit.stats=unit.stats||{damage:0,healing:0,reducedDamage:0};unit.stats.damage=(Number(unit.stats.damage)||0)+damage;message+=` – boss −${damage}${critical?" (kritický zásah)":""}.`;
   if(c.mechanic==="rage")unit.mechanicValue=Math.min(8,(unit.mechanicValue||0)+1);
   if(c.mechanic==="combo")unit.mechanicValue=Math.min(5,(unit.mechanicValue||0)+1);
   if(c.mechanic==="combo"&&skill.id==="heavy")unit.mechanicValue=0;
   if(c.mechanic==="rage"&&skill.id==="heavy")unit.mechanicValue=Math.max(0,(unit.mechanicValue||0)-3);
   if(c.mechanic==="mark"&&skill.id==="quick")unit.statuses.markedUntil=now+20000;
   if(c.mechanic==="curse")unit.statuses.curseUntil=now+15000;
-  if(c.mechanic==="burn"||c.mechanic==="nature"||c.mechanic==="wound"||c.mechanic==="curse")combat.boss.dot={damage:Math.max(2,Math.round((Number(hero.mastery)||0)*0.45+3)),nextAt:now+3000,until:now+12000,source:unit.classId};
-  if(c.mechanic==="holy")healUnit(unit,Math.max(2,Math.round(damage*0.12)),Number(hero.mastery)||0);
+  if(c.mechanic==="burn"||c.mechanic==="nature"||c.mechanic==="wound"||c.mechanic==="curse")combat.boss.dot={damage:Math.max(2,Math.round((Number(hero.mastery)||0)*0.45+3)),nextAt:now+3000,until:now+12000,source:unit.classId,sourceUid:uid};
+  if(c.mechanic==="holy"){const healed=healUnit(unit,Math.max(2,Math.round(damage*0.12)),Number(hero.mastery)||0);unit.stats.healing=(Number(unit.stats.healing)||0)+healed;}
   if(skill.type==="damage_and_raid_shield"){
    const shield=Math.round(damage*(Number(skill.shieldRatio)||1)*(1+(Number(hero.mastery)||0)*(Number(skill.masteryShieldPerPoint)||0.02)));
    for(const p of Object.values(combat.players))if(p.alive!==false)p.shield=(Number(p.shield)||0)+shield;
    message+=` Parta získala štít ${shield}.`;
   }
  }else if(skill.type==="heal"){
-  const list=targets();let total=0;for(const [,t] of list)total+=healUnit(t,Number(skill.amount)||20,Number(hero.mastery)||0);message+=` – léčení ${total} HP.`;
+  const list=targets();let total=0;for(const [,t] of list)total+=healUnit(t,Number(skill.amount)||20,Number(hero.mastery)||0);unit.stats=unit.stats||{damage:0,healing:0,reducedDamage:0};unit.stats.healing=(Number(unit.stats.healing)||0)+total;message+=` – léčení ${total} HP.`;
  }else if(skill.type==="hot"){
-  const list=targets();for(const [,t] of list){t.statuses=t.statuses||{};t.statuses.hot={amount:Number(skill.amount)||10,mastery:Number(hero.mastery)||0,nextAt:now+Number(skill.tickSeconds||3)*1000,until:now+Number(skill.duration||12)*1000};}message+=` – HoT na ${list.length} hráče.`;
+  const list=targets();for(const [,t] of list){t.statuses=t.statuses||{};t.statuses.hot={amount:Number(skill.amount)||10,mastery:Number(hero.mastery)||0,nextAt:now+Number(skill.tickSeconds||3)*1000,until:now+Number(skill.duration||12)*1000,sourceUid:uid,tickMs:Number(skill.tickSeconds||3)*1000};}message+=` – HoT na ${list.length} hráče.`;
  }else if(skill.type==="shield"){
   const list=targets();let total=0;for(const [,t] of list)total+=shieldUnit(t,Number(skill.amount)||25,Number(hero.mastery)||0);message+=` – štít ${total}.`;
  }else if(skill.type==="revive"){
   const list=targets();if(list.length){const t=list[0][1];t.hp=Math.max(1,Math.round(t.maxHp*(Number(skill.revivePercent)||0.35)));t.alive=true;t.statuses=t.statuses||{};t.statuses.beingRevived=false;message+=` – ${t.nickname} byl vzkříšen.`;}else message+=" – není koho vzkřísit.";
  }else if(skill.type==="tank_thorns"){
-  const list=targets();if(list.length){const t=list[0][1];t.statuses=t.statuses||{};t.statuses.barkUntil=now+Number(skill.duration||12)*1000;t.statuses.barkReflect=Number(skill.reflectPercent)||0.2;message+=` – trnitá kůra chrání ${t.nickname}.`;}
+  const list=targets();if(list.length){const t=list[0][1];t.statuses=t.statuses||{};t.statuses.barkUntil=now+Number(skill.duration||12)*1000;t.statuses.barkReflect=Number(skill.reflectPercent)||0.2;t.statuses.barkSourceUid=uid;message+=` – trnitá kůra chrání ${t.nickname}.`;}
  }else if(skill.type==="heal_and_mana"){
-  const list=targets();let total=0;for(const [,t] of list)total+=healUnit(t,Number(skill.amount)||30,Number(hero.mastery)||0);
+  const list=targets();let total=0;for(const [,t] of list)total+=healUnit(t,Number(skill.amount)||30,Number(hero.mastery)||0);unit.stats=unit.stats||{damage:0,healing:0,reducedDamage:0};unit.stats.healing=(Number(unit.stats.healing)||0)+total;
   let restored=0;for(const t of Object.values(combat.players))if(["cleric","druid"].includes(t.classId)&&t.mana){const add=Math.min(Number(t.mana.max)-Number(t.mana.current),Number(skill.manaRestore)||30);t.mana.current+=add;restored+=add;}
   message+=` – léčení ${total} HP, obnoveno ${Math.round(restored)} many healerům.`;
  }else if(skill.type==="buff"){
@@ -710,7 +722,7 @@ async function processCombatAction({uid,actionId,action}){
   else if(unit.classId==="bard"&&skill.target==="tanks"){for(const t of Object.values(combat.players))if(["guardian","paladin"].includes(t.classId)){t.statuses=t.statuses||{};t.statuses.tankBuffUntil=now+duration;}}
   message+=" – posílení aktivováno.";
  }else{message+=" – typ schopnosti zatím není podporován.";}
- unit.lastActionAt=now;unit.lastActionName=skill.name;unit.globalCooldownUntil=now+3000;
+ unit.lastActionAt=now;unit.lastActionName=skill.name;unit.globalCooldownUntil=unit.classId==="bard"?0:now+3000;
  recordCombatLog(combat,message,now);combat.processedActions[actionId]=true;
  if(combat.boss.hp<=0){combat.phase="victory";combat.endedAt=now;recordCombatLog(combat,"Boss byl poražen! Výprava zvítězila.",now);}
  await saveEngineCombat();
@@ -727,6 +739,22 @@ async function submitCombatAction(skillId,targetUid=null,extra={}){
  await fb.set(actionRef,payload);return actionRef.key;
 }
 window.raidCombat={submit:submitCombatAction};
+function buildRaidResults(combat){
+ const entries=Object.entries(combat.players||{}).map(([uid,p])=>({uid,nickname:p.nickname||"Hráč",className:p.className||classes[p.classId]?.name||p.classId||"—",role:p.role||classes[p.classId]?.role||"",damage:Math.max(0,Number(p.stats?.damage)||0),healing:Math.max(0,Number(p.stats?.healing)||0),reducedDamage:Math.max(0,Number(p.stats?.reducedDamage)||0)}));
+ const best=(key,list=entries)=>list.filter(x=>x[key]>0).sort((a,b)=>b[key]-a[key])[0]||null;
+ const totals={damage:entries.reduce((a,x)=>a+x.damage,0),healing:entries.reduce((a,x)=>a+x.healing,0),reducedDamage:entries.reduce((a,x)=>a+x.reducedDamage,0)};
+ const activeCategories=Object.keys(totals).filter(k=>totals[k]>0);
+ for(const x of entries){x.score=activeCategories.length?activeCategories.reduce((sum,k)=>sum+(x[k]/totals[k]),0)/activeCategories.length:0;}
+ const top=entries.slice().sort((a,b)=>b.score-a.score||b.damage-a.damage).slice(0,3);
+ return {outcome:combat.phase,endedAt:combat.endedAt||Date.now(),bestDps:best("damage",entries.filter(x=>x.role.startsWith("DPS"))),bestHealer:best("healing"),top3:top,totals,method:"Pořadí TOP 3 je vypočtené z rovnoměrného podílu každého hráče na celkovém poškození, účinném léčení a odvráceném poškození. Kategorie bez hodnot se nezapočítávají."};
+}
+function ensureRaidResults(combat){if((combat.phase==="victory"||combat.phase==="defeat")&&!combat.results)combat.results=buildRaidResults(combat);return combat.results||null;}
+function renderRaidResults(combat){
+ const box=$("raidResults");if(!box)return;const r=ensureRaidResults(combat);if(!r){box.classList.add("hidden");box.innerHTML="";return;}box.classList.remove("hidden");
+ const person=x=>x?`${escapeHtml(x.nickname)} · ${escapeHtml(x.className)}`:"—";
+ const top=(r.top3||[]).map((x,i)=>`<tr><td>${i+1}.</td><td>${escapeHtml(x.nickname)}</td><td>${escapeHtml(x.className)}</td><td>${Math.round(x.damage).toLocaleString("cs-CZ")}</td><td>${Math.round(x.healing).toLocaleString("cs-CZ")}</td><td>${Math.round(x.reducedDamage).toLocaleString("cs-CZ")}</td><td>${(x.score*100).toFixed(1).replace(".",",")} %</td></tr>`).join("");
+ box.innerHTML=`<h3>🏆 Výsledky raidu – ${r.outcome==="victory"?"VÍTĚZSTVÍ":"PORÁŽKA"}</h3><div class="notice-grid"><div class="notice"><div><strong>⚔️ Nejlepší DPS</strong><span>${person(r.bestDps)}${r.bestDps?`<br>${Math.round(r.bestDps.damage).toLocaleString("cs-CZ")} poškození`:"<br>Bez zaznamenaného poškození"}</span></div></div><div class="notice"><div><strong>💚 Nejlepší healer</strong><span>${person(r.bestHealer)}${r.bestHealer?`<br>${Math.round(r.bestHealer.healing).toLocaleString("cs-CZ")} účinného léčení`:"<br>Bez zaznamenaného léčení"}</span></div></div></div><h4 style="margin:14px 0 6px">TOP 3 hráči</h4><div style="overflow-x:auto"><table class="results-table"><thead><tr><th>#</th><th>Hráč</th><th>Povolání</th><th>DMG</th><th>Heal</th><th>Redukce</th><th>Skóre</th></tr></thead><tbody>${top||'<tr><td colspan="7">Žádná data.</td></tr>'}</tbody></table></div><p class="muted small">${escapeHtml(r.method)}</p>`;
+}
 function renderRaidHud(combat){
  const tanks=$("tankHud"),party=$("partyHud");
  if(!combat||!combat.players){tanks.innerHTML='<div class="hud-empty">Bojová data zatím nejsou připravena.</div>';party.innerHTML='<div class="hud-empty">Jakmile učitel spustí raid, načtou se miniatury všech hráčů.</div>';$("hudDataStatus").textContent="Čeká se na společný bojový stav ve Firebase.";return;}
@@ -758,6 +786,7 @@ function renderRaidHud(combat){
  $("bossName").textContent=boss.name||"Raidový boss";$("bossHealthText").textContent=`${Math.round(hp).toLocaleString("cs-CZ")} / ${Math.round(max).toLocaleString("cs-CZ")}`;$("bossHealthFill").style.width=`${pct}%`;
  const elapsed=Math.max(0,Math.floor((Date.now()-combat.startedAt)/1000)),remain=Math.max(0,600-elapsed);
  $("battlePhaseLabel").textContent=combat.phase==="victory"?"● VÍTĚZSTVÍ":combat.phase==="defeat"?"● PORÁŽKA":combat.enraged?`● ENRAGE · ${formatCountdown(remain)}`:`● RAID · ENRAGE ZA ${formatCountdown(remain)}`;
+ renderRaidResults(combat);
  $("hudDataStatus").textContent=`${players.length} hráčů · boss ${Math.round(pct)} % HP · ${combat.log?.[0]?.text||"Boj probíhá"}`;
 }
 function renderPlayerBattleActions(combat){
@@ -788,7 +817,7 @@ function buildInitialCombat(players,startedAt){
  const roster={};
  for(const [uid,p] of Object.entries(players||{})){
   const c=classes[p.classId]||{},hero=p.hero||{},mana=p.mana||null,maxHp=Number(hero.maxHp||hero.hp||c.hp||100);
-  roster[uid]={nickname:p.nickname||"Hráč",classId:p.classId||"",className:c.name||p.classId||"Neznámé povolání",emoji:c.emoji||"👤",role:c.role||"DPS",hp:maxHp,maxHp,shield:0,alive:true,mana:mana?{current:Number(mana.current??mana.max)||0,max:Number(mana.max)||0,regenPerSecond:Number(mana.regenPerSecond)||0}:null,atk:Number(hero.atk||c.atk||10),armor:Number(hero.armor||c.armor||0),tempo:Number(hero.tempo||0),crit:Number(hero.crit||0),critSeverity:Number(hero.critSeverity||0),mastery:Number(hero.mastery||0),tankStrain:0,statuses:{},cooldowns:{},mechanicValue:0,mathBuff:{attackBonus:0,defenseReduction:0,manaDiscount:0,expiresAt:0},tauntReadyAt:0};
+  roster[uid]={nickname:p.nickname||"Hráč",classId:p.classId||"",className:c.name||p.classId||"Neznámé povolání",emoji:c.emoji||"👤",role:c.role||"DPS",hp:maxHp,maxHp,shield:0,alive:true,mana:mana?{current:Number(mana.current??mana.max)||0,max:Number(mana.max)||0,regenPerSecond:Number(mana.regenPerSecond)||0}:null,atk:Number(hero.atk||c.atk||10),armor:Number(hero.armor||c.armor||0),tempo:Number(hero.tempo||0),crit:Number(hero.crit||0),critSeverity:Number(hero.critSeverity||0),mastery:Number(hero.mastery||0),tankStrain:0,statuses:{},cooldowns:{},mechanicValue:0,stats:{damage:0,healing:0,reducedDamage:0},mathBuff:{attackBonus:0,defenseReduction:0,manaDiscount:0,expiresAt:0},tauntReadyAt:0};
  }
  const count=Object.keys(roster).length;const tanks=Object.entries(roster).filter(([,p])=>["guardian","paladin"].includes(p.classId));
  const firstTank=tanks[0]?.[0]||Object.keys(roster)[0]||null;
@@ -798,6 +827,7 @@ function stopCombatEngine(){if(engineInterval){clearInterval(engineInterval);eng
 function normalizeCombatState(input){
  const c=JSON.parse(JSON.stringify(input||{}));
  c.players=c.players&&typeof c.players==="object"?c.players:{};
+ for(const p of Object.values(c.players)){p.stats=p.stats&&typeof p.stats==="object"?p.stats:{damage:0,healing:0,reducedDamage:0};p.stats.damage=Number(p.stats.damage)||0;p.stats.healing=Number(p.stats.healing)||0;p.stats.reducedDamage=Number(p.stats.reducedDamage)||0;}
  const count=Object.keys(c.players).length;
  const now=Date.now();
  const hadBossHp=Number.isFinite(Number(c.boss?.hp))&&Number(c.boss?.hp)>=0;
@@ -854,13 +884,13 @@ async function tickCombatEngine(){
   if(!c.players[c.activeTankUid]||c.players[c.activeTankUid].alive===false||c.players[c.activeTankUid].hp<=0){const next=Object.entries(c.players).find(([uid,p])=>["guardian","paladin"].includes(p.classId)&&p.alive!==false&&p.hp>0)||Object.entries(c.players).find(([,p])=>p.alive!==false&&p.hp>0);if(next){c.activeTankUid=next[0];recordCombatLog(c,`${next[1].nickname} se stává novým cílem bosse.`,now);changed=true;}}const elapsed=Math.max(0,Math.min(5,(now-(c.lastTickAt||now))/1000));c.lastTickAt=now;
   for(const p of Object.values(c.players)){
    if(p.mana&&elapsed>0){p.mana.current=Math.min(p.mana.max,Number(p.mana.current)+Number(p.mana.regenPerSecond||0)*elapsed);}
-   const hot=p.statuses?.hot;if(hot&&hot.until>now&&hot.nextAt<=now){healUnit(p,hot.amount,hot.mastery);hot.nextAt+=3000;changed=true;}else if(hot&&hot.until<=now){delete p.statuses.hot;changed=true;}
+   const hot=p.statuses?.hot;if(hot&&hot.until>now&&hot.nextAt<=now){const healed=healUnit(p,hot.amount,hot.mastery);const source=c.players[hot.sourceUid];if(source){source.stats=source.stats||{damage:0,healing:0,reducedDamage:0};source.stats.healing=(Number(source.stats.healing)||0)+healed;}hot.nextAt+=Number(hot.tickMs)||3000;changed=true;}else if(hot&&hot.until<=now){delete p.statuses.hot;changed=true;}
   }
-  if(c.boss.dot&&c.boss.dot.until>now&&c.boss.dot.nextAt<=now){c.boss.hp=Math.max(0,c.boss.hp-c.boss.dot.damage);c.boss.dot.nextAt+=3000;recordCombatLog(c,`Boss utrpěl ${c.boss.dot.damage} poškození z efektu.`,now);changed=true;}else if(c.boss.dot&&c.boss.dot.until<=now){delete c.boss.dot;changed=true;}
+  if(c.boss.dot&&c.boss.dot.until>now&&c.boss.dot.nextAt<=now){c.boss.hp=Math.max(0,c.boss.hp-c.boss.dot.damage);const source=c.players[c.boss.dot.sourceUid];if(source){source.stats=source.stats||{damage:0,healing:0,reducedDamage:0};source.stats.damage=(Number(source.stats.damage)||0)+Number(c.boss.dot.damage||0);}c.boss.dot.nextAt+=3000;recordCombatLog(c,`Boss utrpěl ${c.boss.dot.damage} poškození z efektu.`,now);changed=true;}else if(c.boss.dot&&c.boss.dot.until<=now){delete c.boss.dot;changed=true;}
   if(!c.enraged&&now>=c.enrageAt){c.enraged=true;c.nextTankAt=now+1000;c.nextAoEAt=now+10000;recordCombatLog(c,"ENRAGE! Boss útočí každou sekundu a plošně každých 10 sekund.",now);changed=true;}
   const tankInterval=c.enraged?1000:BOSS_TANK_INTERVAL,aoeInterval=c.enraged?10000:BOSS_AOE_INTERVAL;
-  let safety=0;while(now>=c.nextTankAt&&safety++<12){const uid=c.activeTankUid||Object.keys(c.players)[0],tank=c.players[uid];if(tank&&tank.alive!==false&&tank.hp>0){const strain=Math.min(8,Number(tank.tankStrain)||0),raw=BOSS_BASE_ATTACK*(1+strain*0.12);const result=damageToUnit(tank,raw,now);if(tank.statuses?.barkUntil>now&&result.damage>0){const reflect=Math.round(result.damage*(Number(tank.statuses.barkReflect)||0.2));c.boss.hp=Math.max(0,c.boss.hp-reflect);}tank.tankStrain=Math.min(8,strain+1);recordCombatLog(c,`Boss zasáhl ${tank.nickname} za ${result.damage} poškození${result.absorbed?` (štít ${result.absorbed})`:""}. Zátěž ${tank.tankStrain}/8.`,now);}c.nextTankAt+=tankInterval;changed=true;}
-  safety=0;while(now>=c.nextAoEAt&&safety++<4){for(const p of Object.values(c.players)){if(p.alive===false||p.hp<=0)continue;const result=damageToUnit(p,BOSS_BASE_ATTACK*0.30,now,true);if(result.damage>0&&p.statuses?.barkUntil>now)c.boss.hp=Math.max(0,c.boss.hp-Math.round(result.damage*(Number(p.statuses.barkReflect)||0.2)));}recordCombatLog(c,`Boss seslal plošný útok na celou družinu.`,now);c.nextAoEAt+=aoeInterval;changed=true;}
+  let safety=0;while(now>=c.nextTankAt&&safety++<12){const uid=c.activeTankUid||Object.keys(c.players)[0],tank=c.players[uid];if(tank&&tank.alive!==false&&tank.hp>0){const strain=Math.min(8,Number(tank.tankStrain)||0),raw=BOSS_BASE_ATTACK*(1+strain*0.12);const result=damageToUnit(tank,raw,now);if(tank.statuses?.barkUntil>now&&result.damage>0){const reflect=Math.round(result.damage*(Number(tank.statuses.barkReflect)||0.2));c.boss.hp=Math.max(0,c.boss.hp-reflect);const source=c.players[tank.statuses.barkSourceUid];if(source){source.stats=source.stats||{damage:0,healing:0,reducedDamage:0};source.stats.damage=(Number(source.stats.damage)||0)+reflect;}}tank.tankStrain=Math.min(8,strain+1);recordCombatLog(c,`Boss zasáhl ${tank.nickname} za ${result.damage} poškození${result.absorbed?` (štít ${result.absorbed})`:""}. Zátěž ${tank.tankStrain}/8.`,now);}c.nextTankAt+=tankInterval;changed=true;}
+  safety=0;while(now>=c.nextAoEAt&&safety++<4){for(const p of Object.values(c.players)){if(p.alive===false||p.hp<=0)continue;const result=damageToUnit(p,BOSS_BASE_ATTACK*0.30,now,true);if(result.damage>0&&p.statuses?.barkUntil>now){const reflect=Math.round(result.damage*(Number(p.statuses.barkReflect)||0.2));c.boss.hp=Math.max(0,c.boss.hp-reflect);const source=c.players[p.statuses.barkSourceUid];if(source){source.stats=source.stats||{damage:0,healing:0,reducedDamage:0};source.stats.damage=(Number(source.stats.damage)||0)+reflect;}}}recordCombatLog(c,`Boss seslal plošný útok na celou družinu.`,now);c.nextAoEAt+=aoeInterval;changed=true;}
   if(now>=c.nextMathAt){const minuteIndex=Math.floor((c.nextMathAt-c.startedAt)/60000);c.mathChallenge=makeMathChallenge(c.startedAt,minuteIndex,now);c.nextMathAt+=60000;recordCombatLog(c,"Nová matematická výzva! Odpověz do 25 sekund.",now);changed=true;}
   if(c.boss.hp<=0){c.boss.hp=0;c.phase="victory";c.endedAt=now;recordCombatLog(c,"Boss byl poražen! Výprava zvítězila.",now);changed=true;}
   else if(Object.values(c.players).every(p=>p.alive===false||p.hp<=0)){c.phase="defeat";c.endedAt=now;recordCombatLog(c,"Celá družina padla. Raid skončil porážkou.",now);changed=true;}
@@ -875,7 +905,12 @@ function applyRaidMeta(m){
 function status(id,msg,good=false){$(id).className="status"+(good?" good":" bad");$(id).textContent=msg;}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function updateJoin(){const nick=$("nickname").value.trim();$("joinBtn").disabled=!(nick.length>=2&&selected);}
-document.querySelectorAll(".class-card").forEach(card=>card.addEventListener("click",()=>{document.querySelectorAll(".class-card").forEach(c=>c.classList.remove("selected"));card.classList.add("selected");selected=card.dataset.class;status("feedback","Vybráno: "+classes[selected].name+".",true);updateJoin();}));
+function selectPlayerClass(card,id){document.querySelectorAll(".class-card").forEach(c=>c.classList.remove("selected"));card.classList.add("selected");selected=id;status("feedback","Vybráno: "+classes[selected].name+".",true);updateJoin();}
+document.querySelectorAll(".class-card[data-class]").forEach(card=>card.addEventListener("click",()=>selectPlayerClass(card,card.dataset.class)));
+$("secretBardCard").addEventListener("click",()=>{$("bardUnlock").classList.toggle("hidden");if(!$("bardUnlock").classList.contains("hidden"))$("bardPassword").focus();});
+function unlockBard(){if($("bardPassword").value!==BARD_PASSWORD){status("bardMessage","Heslo není správné.");return;}bardUnlocked=true;const secret=$("secretBardCard");secret.id="bardClassCard";secret.className="class-card";secret.innerHTML=`<span class="emoji">🎵</span><strong>Bard</strong><span class="role">${escapeHtml(classes.bard.role)}</span><small>${escapeHtml(classes.bard.description)}</small>`;secret.addEventListener("click",()=>selectPlayerClass(secret,"bard"));$("bardUnlock").classList.add("hidden");$("bardPassword").value="";status("feedback","Tajné povolání bylo odemčeno.",true);}
+$("unlockBard").addEventListener("click",unlockBard);
+$("bardPassword").addEventListener("keydown",e=>{if(e.key==="Enter")unlockBard();});
 $("nickname").addEventListener("input",updateJoin);
 $("clearBtn").addEventListener("click",()=>{selected=null;document.querySelectorAll(".class-card").forEach(c=>c.classList.remove("selected"));status("feedback","Výběr byl zrušen.");updateJoin();});
 function showTeacherLogin(show){$("teacherLogin").classList.toggle("hidden",!show);if(!show&& !currentUser) $("teacherDashboard").classList.add("hidden");}
@@ -917,8 +952,27 @@ function watchRaid(code){
  if(raidListener){raidListener();raidListener=null;}if(rosterListener){rosterListener();rosterListener=null;}
  currentRaidCode=code;rememberTeacherRaid(code);seenActionIds=new Set();watchCombatActions(code);
  raidListener=fb.onValue(fb.ref(db,`raids/${code}/meta`),snap=>{const m=snap.val();if(!m)return;localPhase=m.phase;renderPhase(m);applyRaidMeta(m);},err=>status("teacherStatus","Nepodařilo se načíst raid: "+friendlyError(err)));
- rosterListener=fb.onValue(fb.ref(db,`raids/${code}/players`),snap=>{const players=snap.val()||{};const entries=Object.entries(players);$("playerCount").textContent=String(entries.length);$("teacherRoster").innerHTML=entries.length?entries.map(([uid,p])=>`<div class="player${p.isTest?" test-player":""}"><strong>${escapeHtml(p.nickname||"Hráč")}${p.isTest?'<span class="test-tag">TEST</span>':""}</strong><span>${escapeHtml(classes[p.classId]?.name||p.classId||"Bez povolání")}</span></div>`).join(""):'<div class="muted small">Zatím nikdo.</div>';},err=>status("teacherStatus","Nepodařilo se načíst hráče: "+friendlyError(err)));
+ rosterListener=fb.onValue(fb.ref(db,`raids/${code}/players`),snap=>{const players=snap.val()||{};const entries=Object.entries(players);$("playerCount").textContent=String(entries.length);$("teacherRoster").innerHTML=entries.length?entries.map(([uid,p])=>`<div class="player${p.isTest?" test-player":""}"><div><strong>${escapeHtml(p.nickname||"Hráč")}${p.isTest?'<span class="test-tag">TEST</span>':""}</strong><span>${escapeHtml(classes[p.classId]?.name||p.classId||"Bez povolání")}</span></div><button class="action remove-player" type="button" data-remove-player="${escapeHtml(uid)}" title="Vyřadit hráče">Vyřadit</button></div>`).join(""):'<div class="muted small">Zatím nikdo.</div>';},err=>status("teacherStatus","Nepodařilo se načíst hráče: "+friendlyError(err)));
 }
+async function removeRaidPlayer(uid){
+ if(!currentUser||currentUser.uid!==TEACHER_UID||currentUser.isAnonymous)throw new Error("Hráče může vyřadit pouze přihlášený učitel.");
+ if(!currentRaidCode||!uid)throw new Error("Chybí aktivní raid nebo hráč.");
+ const playerSnap=await fb.get(fb.ref(db,`raids/${currentRaidCode}/players/${uid}`));if(!playerSnap.exists())return;
+ const player=playerSnap.val(),nickname=player.nickname||"Hráč";
+ if(!confirm(`Opravdu vyřadit hráče „${nickname}“ z raidu?`))return;
+ const metaRef=fb.ref(db,`raids/${currentRaidCode}/meta`),metaSnap=await fb.get(metaRef),meta=metaSnap.val()||{};
+ if(meta.combat?.players?.[uid]){
+  const combat=meta.combat;delete combat.players[uid];combat.results=null;
+  if(combat.activeTankUid===uid){const next=Object.entries(combat.players).find(([,p])=>["guardian","paladin"].includes(p.classId)&&p.alive!==false&&p.hp>0)||Object.entries(combat.players).find(([,p])=>p.alive!==false&&p.hp>0);combat.activeTankUid=next?.[0]||null;}
+  if(combat.phase==="active"&&Object.keys(combat.players).length&&Object.values(combat.players).every(p=>p.alive===false||p.hp<=0)){combat.phase="defeat";combat.endedAt=Date.now();recordCombatLog(combat,"Raid skončil porážkou – nezůstal žádný aktivní hráč.",combat.endedAt);}
+  ensureRaidResults(combat);
+  await fb.update(metaRef,{combat,updatedAt:Date.now()});
+  if(engineCode===currentRaidCode&&engineCombat)engineCombat=combat;
+ }
+ await fb.set(fb.ref(db,`raids/${currentRaidCode}/players/${uid}`),null);
+ status("teacherStatus",`Hráč ${nickname} byl vyřazen z raidu.`,true);
+}
+$("teacherRoster").addEventListener("click",async ev=>{const btn=ev.target.closest("[data-remove-player]");if(!btn)return;btn.disabled=true;try{await removeRaidPlayer(btn.dataset.removePlayer);}catch(e){status("teacherStatus","Vyřazení se nepodařilo: "+friendlyError(e));}finally{btn.disabled=false;}});
 function watchPlayerRaid(code){
  if(playerMetaUnsubscribe)playerMetaUnsubscribe();if(playerProfileUnsubscribe)playerProfileUnsubscribe();
  currentRaidCode=code;currentPlayerUid=currentUser?.uid||auth.currentUser?.uid||null;
@@ -928,7 +982,7 @@ function watchPlayerRaid(code){
   if(m.phase==="live")$("playerJoinStatus").textContent="Raid probíhá. Bojový přehled se synchronizuje pro celou družinu.";
   else $("playerJoinStatus").textContent=m.phase==="preparation"?"Probíhá společná dvouminutová příprava. Můžeš nakupovat a měnit výbavu.":m.phase==="ready"?"Příprava skončila. Tvoje výbava je uzamčena.":"Jsi připojen do raidu. Čekej na pokyn učitele.";
  },err=>{$("hudDataStatus").textContent="Nepodařilo se načíst společný stav raidu: "+(err?.message||"chyba oprávnění");});
- if(currentPlayerUid)playerProfileUnsubscribe=fb.onValue(fb.ref(db,`raids/${code}/players/${currentPlayerUid}`),async snap=>{if(!snap.exists())return;currentPlayerProfile=snap.val();renderShop();try{const metaSnap=await fb.get(fb.ref(db,`raids/${code}/meta`));if(metaSnap.exists()&&metaSnap.val()?.phase==="live")renderPlayerBattleActions(metaSnap.val().combat||null);}catch(e){console.warn("Nepodařilo se obnovit bojové ovládání:",e);}},err=>{$("shopTimerNote").textContent="Nepodařilo se načíst výbavu: "+(err?.message||"chyba oprávnění");});
+ if(currentPlayerUid)playerProfileUnsubscribe=fb.onValue(fb.ref(db,`raids/${code}/players/${currentPlayerUid}`),async snap=>{if(!snap.exists()){currentPlayerProfile=null;$("playerJoinStatus").textContent="Učitel tě vyřadil z raidu. Pokud jde o omyl, obrať se na učitele.";$("playerBattleActions").classList.add("hidden");$("shopCatalog").innerHTML="";return;}currentPlayerProfile=snap.val();renderShop();try{const metaSnap=await fb.get(fb.ref(db,`raids/${code}/meta`));if(metaSnap.exists()&&metaSnap.val()?.phase==="live")renderPlayerBattleActions(metaSnap.val().combat||null);}catch(e){console.warn("Nepodařilo se obnovit bojové ovládání:",e);}},err=>{$("shopTimerNote").textContent="Nepodařilo se načíst výbavu: "+(err?.message||"chyba oprávnění");});
 }
 function formatCountdown(totalSeconds){const minutes=Math.floor(totalSeconds/60);const seconds=totalSeconds%60;return `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;}
 function renderPhase(m={}){const phase=m.phase||localPhase;const ends=m.prepEndsAt||null;const left=phase==="preparation"&&ends?Math.max(0,Math.ceil((ends-Date.now())/1000)):phase==="ready"||phase==="live"?0:PREPARATION_SECONDS;$("prepTimer").textContent=formatCountdown(left);$("prepTimer").classList.toggle("running",phase==="preparation");$("raidStatus").textContent=({waiting:"Čeká se na hráče",preparation:"Výběr výbavy",ready:"Příprava dokončena",live:"Raid probíhá"})[phase]||"Raid není založen";$("phaseLabel").textContent=({waiting:"Raid založen – čeká se na spuštění přípravy",preparation:"VŠICHNI HRÁČI MAJÍ ČAS NA NÁKUP",ready:"Výběr výbavy je uzavřen",live:"BOSS JE AKTIVNÍ"})[phase]||"Čeká se na spuštění přípravy";$("timerHint").textContent=phase==="preparation"?"Nákup se automaticky uzavře po 120 sekundách.":phase==="ready"?"Učitel může spustit raid.":phase==="live"?"Raid běží. Používej schopnosti a každou minutu řeš matematickou výzvu.":"Odpočet začne až po pokynu učitele.";$("startPrep").disabled=phase!=="waiting";$("finishPrep").disabled=phase!=="preparation";$("startRaid").disabled=phase!=="ready";if(prepTicker)clearInterval(prepTicker);if(phase==="preparation")prepTicker=setInterval(()=>{const n=Math.max(0,Math.ceil((ends-Date.now())/1000));$("prepTimer").textContent=formatCountdown(n);if(n<=0){clearInterval(prepTicker);prepTicker=null;autoFinishPrep();}},250);}
@@ -942,7 +996,7 @@ $("createTestPlayers").addEventListener("click",async()=>{
   if(!currentRaidCode){status("testStatus","Nejprve založ raid.");return;}
   const count=Math.max(1,Math.min(12,Number.parseInt($("testPlayerCount").value,10)||1));
   $("createTestPlayers").disabled=true;
-  const classIds=Object.keys(classes);
+  const classIds=Object.keys(classes).filter(id=>id!=="bard");
   let created=0;
   try{
     const metaSnap=await fb.get(fb.ref(db,`raids/${currentRaidCode}/meta`));
